@@ -1,7 +1,6 @@
 """Okna dialogowe: potwierdzenie oraz uniwersalny formularz kilku pól."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from textual import on
@@ -12,6 +11,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, Select
 
 from ....controller import ValidationError
+from ...common import FieldSpec, FormSpec  # noqa: F401  (re-eksport dla paneli)
 
 
 class ConfirmScreen(ModalScreen[bool]):
@@ -41,25 +41,6 @@ class ConfirmScreen(ModalScreen[bool]):
 
     def action_answer(self, value: bool) -> None:
         self.dismiss(value)
-
-
-@dataclass
-class FieldSpec:
-    key: str
-    label: str
-    value: Any = ""
-    placeholder: str = ""
-    options: list[tuple[str, Any]] | None = None   # gdy podane: pole wyboru
-    hint: str = ""
-
-
-@dataclass
-class FormSpec:
-    title: str
-    fields: list[FieldSpec]
-    submit_label: str = "Zapisz"
-    description: str = ""
-    extra: dict = field(default_factory=dict)
 
 
 class FieldsScreen(ModalScreen[Any]):

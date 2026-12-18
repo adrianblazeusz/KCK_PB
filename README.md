@@ -1,25 +1,75 @@
-# 🐷 Skarbonka: menedżer finansów w trybie tekstowym
+# 🐷 Skarbonka: menedżer finansów w trybie tekstowym i graficznym
 
-Projekt na przedmiot **Komunikacja Człowiek-Komputer**, zadanie 1 (aplikacja w trybie tekstowym).
+Projekt na przedmiot **Komunikacja Człowiek-Komputer**:
+* **zadanie 1:** aplikacja w trybie tekstowym (Textual),
+* **zadanie 2:** ta sama logika w trybie graficznym (PySide6 / Qt) z przełączaniem trybów
+  w trakcie pracy, bez utraty danych.
+
 Aplikacja pozwala prowadzić budżet domowy: rejestrować wydatki i przychody, pilnować
 miesięcznych limitów, analizować statystyki na wykresach i przeliczać waluty po kursach NBP.
-Działa w terminalu, obsługa odbywa się strzałkami, skrótami klawiszowymi lub myszą.
 
 ## Uruchomienie
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m skarbonka            # lub: .venv/bin/skarbonka
+.venv/bin/python -m skarbonka              # start w trybie tekstowym
+.venv/bin/python -m skarbonka --ui gui     # start w trybie graficznym
 ```
 
-Opcje: `--no-splash` (bez ekranu powitalnego), `--db PLIK` (inna baza), `--empty`
-(pierwsze uruchomienie bez danych demonstracyjnych).
+**`F12` przełącza tryb w każdej chwili** (tekstowy ⇄ graficzny). Opcje: `--no-splash`
+(bez ekranu powitalnego), `--db PLIK` (inna baza), `--empty` (pierwsze uruchomienie bez
+danych demonstracyjnych).
 
-Testy: `.venv/bin/pytest` (logika, architektura i testy interfejsu przez Textual Pilot).
+Testy: `.venv/bin/pytest` (logika, architektura, testy TUI przez Textual Pilot, testy GUI
+na platformie Qt `offscreen` oraz test przełączania trybów).
 
 Wymagania: Python 3.11+, terminal z obsługą kolorów i Unicode (np. GNOME Terminal,
-Windows Terminal, iTerm2), zalecany rozmiar min. 110 x 32 znaki.
+Windows Terminal, iTerm2), zalecany rozmiar min. 110 x 32 znaki; dla trybu graficznego
+środowisko okienkowe (X11/Wayland, Windows, macOS).
+
+## Przełączanie trybów bez utraty danych (zadanie 2)
+
+```
+          ┌─────────── __main__.run() ───────────┐
+          │  ctrl = AppController(...)  (raz)    │
+          │                                      │
+          │   ┌──────────┐  F12   ┌──────────┐   │
+          │   │   TUI    │ ─────► │   GUI    │   │
+          │   │ Textual  │ ◄───── │ PySide6  │   │
+          │   └──────────┘  F12   └──────────┘   │
+          │        ten sam obiekt ctrl           │
+          └──────────────────────────────────────┘
+```
+
+Model i kontroler powstają **jeden raz**. Widok kończy działanie, zwracając nazwę
+następnego trybu (`"gui"` / `"tui"`), a pętla w `__main__.py` uruchamia drugi widok
+z **tym samym obiektem kontrolera**. Zachowane zostają:
+
+* wszystkie dane (SQLite) i ustawienia (wspólny motyw, format daty, waluta...),
+* wybrany miesiąc (`ctrl.period_offset`),
+* otwarta sekcja (`ctrl.ui_state`),
+* **historia cofania**: operację wykonaną w trybie tekstowym można cofnąć `Ctrl+Z` w graficznym.
+
+Pilnuje tego test `test_switch_tui_to_gui_and_back_keeps_state`. Kontroler i model nie
+zmieniły się przy dodaniu GUI (poza dwoma metodami pomocniczymi wspólnymi dla obu widoków),
+co potwierdza, że architektura MVC spełnia swoje zadanie.
+
+## Tryb graficzny: co daje więcej niż tekstowy
+
+| Element | Tryb tekstowy | Tryb graficzny |
+|---|---|---|
+| Nawigacja | menu boczne, `1`-`6`, strzałki | menu boczne, pasek menu, `Ctrl+1`-`6`, mysz |
+| Wykresy | bloki Unicode | QtCharts: kolumny, pierścienie z podświetlaniem, podpowiedzi po najechaniu |
+| Data w formularzu | tekst ze skrótami (`wczoraj`, `-3`) | kalendarz + przyciski *Dziś* / *Wczoraj* |
+| Opis transakcji | pole tekstowe | podpowiedzi z wcześniejszych wpisów (QCompleter) |
+| Lista transakcji | DataTable | model Qt z sortowaniem po kliknięciu, menu kontekstowe |
+| Import/eksport | ścieżka wpisywana ręcznie | systemowe okna wyboru pliku |
+| Powiadomienia | toasty Textual | animowane toasty (zanikanie) |
+| Ekran powitalny | animacja ASCII | animacja QPainter (moneta wpada do świnki) |
+
+Skróty w GUI: `Ctrl+N` wydatek, `Ctrl+I` przychód, `Ctrl+Z` cofnij, `Ctrl+F` szukaj,
+`Alt+←/→` miesiąc, `F5` kursy walut, `F1` pomoc, `F12` tryb tekstowy, `Ctrl+Q` wyjście.
 
 ## Specyfikacja wymagań
 
@@ -56,9 +106,9 @@ Windows Terminal, iTerm2), zalecany rozmiar min. 110 x 32 znaki.
 ```
             ┌──────────────────────────── skarbonka ────────────────────────────┐
             │                                                                   │
-  Widok     │  view/tui  (Textual)            view/gui  (zadanie 2)             │
-            │   app.py, panes/, screens/,      ten sam kontroler,               │
-            │   widgets/                       inny zestaw widgetów             │
+  Widok     │  view/tui  (Textual)            view/gui  (PySide6)               │
+            │   app.py, panes/, screens/,      app.py, pages/, dialogs,         │
+            │   widgets/       view/common.py  widgets, charts, style           │
             │        │  ▲                                                       │
             │ wywołuje│  │ zdarzenia (Observer)                                 │
             │        ▼  │                                                       │
@@ -78,31 +128,30 @@ Windows Terminal, iTerm2), zalecany rozmiar min. 110 x 32 znaki.
   (błędy przypisane do pól), wykonuje operacje, prowadzi historię cofania i publikuje
   zdarzenia (`TransactionAdded`, `TransactionUpdated`, `BudgetChanged`, `PeriodChanged`...).
   Zwraca gotowe do wyświetlenia obiekty DTO (`TxRow`).
-* **Widok** (`skarbonka/view/tui`): Textual. Subskrybuje `EventBus` i aktualizuje swoje
-  widgety. Nie zawiera logiki biznesowej.
-
-**Przejście do trybu graficznego (zadanie 2):** wystarczy dodać `skarbonka/view/gui`, który
-dostaje ten sam obiekt `AppController` (patrz `view/base.py`). Ponieważ cały stan
-(dane, wybrany okres, historia cofania, ustawienia) jest w kontrolerze i modelu,
-przełączanie trybu tekstowy/graficzny nie traci danych.
+* **Widoki** (`skarbonka/view/tui`: Textual, `skarbonka/view/gui`: PySide6). Każdy
+  subskrybuje `EventBus` i aktualizuje swoje widgety; żaden nie zawiera logiki biznesowej.
+  Oba mają tę samą strukturę (sekcja = klasa z `refresh_all` i `on_model_event`).
+* **Wspólne elementy widoków** (`skarbonka/view/common.py`): lista sekcji, nazwy motywów,
+  opisy formularzy (`FormSpec`), które TUI i GUI renderują każdy po swojemu.
 
 ## Odświeżanie tylko zmienionych elementów
 
 Kontroler publikuje zdarzenie opisujące *dokładnie* co się zmieniło, a każda sekcja sama
 decyduje, co przerysować:
 
-| Zdarzenie | Co jest aktualizowane |
-|---|---|
-| dodanie transakcji | jeden nowy wiersz tabeli (`add_row`), karta sumy (animowana zmiana liczby), pasek budżetu *tylko tej kategorii*, saldo kont |
-| edycja transakcji | tylko komórki, których wartość się zmieniła (`update_cell`) |
-| usunięcie | jeden wiersz (`remove_row`) i dotknięte podsumowania |
-| zmiana limitu budżetu | jeden widget `BudgetBar` i linia podsumowania |
-| zmiana miesiąca | wartości istniejących pasków i kart, bez przebudowy widgetów |
-| nowe kursy NBP | komórki tabeli kursów (`update_cell`) |
-| sekcja niewidoczna (np. Statystyki) | tylko flaga `dirty`; przeliczenie przy pokazaniu |
+| Zdarzenie | Tryb tekstowy (Textual) | Tryb graficzny (Qt) |
+|---|---|---|
+| dodanie transakcji | jeden wiersz (`add_row`), karty sum (animacja), pasek budżetu *tylko tej kategorii*, salda | `beginInsertRows` jednego wiersza modelu, karty (animowany licznik), jeden `BudgetRow`, jeden słupek wykresu dziennego (`QBarSet.replace`) |
+| edycja transakcji | tylko zmienione komórki (`update_cell`) | `dataChanged` tylko dla zmienionych kolumn |
+| usunięcie | jeden wiersz (`remove_row`) | `beginRemoveRows` jednego wiersza |
+| zmiana limitu budżetu | jeden `BudgetBar` | jeden `BudgetRow` |
+| zmiana miesiąca | wartości istniejących pasków i kart | wartości istniejących wierszy, słupki trendu przez `replace` |
+| nowe kursy NBP | komórki tabeli (`update_cell`) | tylko komórki o innej treści |
+| sekcja niewidoczna | flaga `dirty`, przeliczenie przy pokazaniu | flaga `dirty`, przeliczenie przy pokazaniu |
 
-Test `test_add_transaction_updates_only_affected_widgets` sprawdza, że po dodaniu
-transakcji widgety budżetów to wciąż te same obiekty (nie zostały przebudowane).
+Testy `test_add_transaction_updates_only_affected_widgets` (TUI),
+`test_add_and_undo_update_only_affected_widgets` i `test_edit_changes_only_modified_cells`
+(GUI: edycja opisu zgłasza zmianę wyłącznie kolumny "Opis") pilnują tej zasady.
 
 ## Obsługa (skrót)
 
@@ -143,7 +192,9 @@ skarbonka/
   __main__.py              start aplikacji, składanie Model + Controller + View
   model/                   entities, repository, services, currency, importexport, settings, events, demo
   controller/              app_controller, validation
-  view/base.py             kontrakt widoku (dla TUI i przyszłego GUI)
+  view/base.py             kontrakt widoku (wspólny dla TUI i GUI)
+  view/common.py           sekcje, motywy, opisy formularzy: wspólne dla obu widoków
   view/tui/                app.py, theme.tcss, panes/, screens/, widgets/
-tests/                     test_model, test_controller, test_architecture, test_tui
+  view/gui/                app.py, style.py, widgets.py, charts.py, dialogs.py, splash.py, pages/
+tests/                     test_model, test_controller, test_architecture, test_tui, test_gui
 ```

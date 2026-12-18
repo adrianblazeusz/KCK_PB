@@ -16,16 +16,9 @@ from ....model.events import (
     AccountsChanged, CategoriesChanged, DataReloaded, Event, RecurringChanged,
     TransactionAdded, TransactionDeleted, TransactionUpdated,
 )
+from ...common import THEME_NAMES
 from ..screens import ConfirmScreen, FieldSpec, FieldsScreen, FormSpec
 from .base import Pane
-
-THEME_NAMES = {
-    "skarbonka": "Skarbonka (domyślny)", "skarbonka-kontrast": "Wysoki kontrast",
-    "textual-dark": "Ciemny", "textual-light": "Jasny", "nord": "Nord",
-    "gruvbox": "Gruvbox", "dracula": "Dracula", "tokyo-night": "Tokyo Night",
-    "catppuccin-mocha": "Catppuccin", "solarized-light": "Solarized jasny",
-    "monokai": "Monokai",
-}
 
 
 class SettingsPane(Pane):

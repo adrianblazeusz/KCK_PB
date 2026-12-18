@@ -75,6 +75,9 @@ class AppController:
         self.recurring_service = RecurringService(repo)
         self.today = today
         self.period_offset = 0
+        # Stan interfejsu niezależny od biblioteki (np. otwarta sekcja). Dzięki temu
+        # po przełączeniu trybu tekstowy <-> graficzny użytkownik wraca w to samo miejsce.
+        self.ui_state: dict[str, object] = {}
         self._undo: list[tuple[str, Callable[[], None]]] = []
         self._cat_cache: dict[int, Category] | None = None
         self._acc_cache: dict[int, Account] | None = None
@@ -181,6 +184,18 @@ class AppController:
         if status.ratio * 100 >= self.settings.budget_warn_pct:
             return "warn"
         return "ok"
+
+    def budget_warning(self, category_id: int) -> tuple[str, str] | None:
+        """Komunikat po zapisaniu wydatku: (poziom 'warn'/'over', treść) albo None."""
+        for st in self.budget_status(category_id):
+            level = self.budget_level(st)
+            if level == "over":
+                return level, (f"{st.category.display}: przekroczono budżet "
+                               f"({st.ratio * 100:.0f}%)")
+            if level == "warn":
+                return level, (f"{st.category.display}: wykorzystano "
+                               f"{st.ratio * 100:.0f}% budżetu")
+        return None
 
     def budget_alerts(self) -> list[BudgetStatus]:
         return [s for s in self.budget_status() if self.budget_level(s) != "ok"]

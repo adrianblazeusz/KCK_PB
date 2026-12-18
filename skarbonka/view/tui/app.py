@@ -19,16 +19,16 @@ from ...model.events import Event, PeriodChanged, SettingsChanged
 from .panes import (
     BudgetsPane, CurrencyPane, DashboardPane, SettingsPane, StatsPane, TransactionsPane,
 )
+from ..common import SECTIONS as COMMON_SECTIONS, UI_SECTION
 from .panes.base import Pane
 from .screens import ConfirmScreen, HelpScreen, SplashScreen, TransactionForm
 
+PANE_CLASSES: dict[str, type[Pane]] = {
+    "dashboard": DashboardPane, "transactions": TransactionsPane, "budgets": BudgetsPane,
+    "stats": StatsPane, "currency": CurrencyPane, "settings": SettingsPane,
+}
 SECTIONS: list[tuple[str, str, type[Pane]]] = [
-    ("dashboard", "◈  Pulpit", DashboardPane),
-    ("transactions", "≡  Transakcje", TransactionsPane),
-    ("budgets", "◔  Budżety", BudgetsPane),
-    ("stats", "▥  Statystyki", StatsPane),
-    ("currency", "¤  Waluty", CurrencyPane),
-    ("settings", "⚙  Ustawienia", SettingsPane),
+    (key, f"{symbol}  {name}", PANE_CLASSES[key]) for key, name, symbol in COMMON_SECTIONS
 ]
 
 THEMES = [
@@ -56,16 +56,19 @@ class SkarbonkaApp(App):
         Binding("f1,question_mark", "help", "Pomoc", key_display="F1"),
         Binding("escape", "focus_menu", "Menu", show=False),
         Binding("ctrl+q", "quit", "Wyjście", key_display="^q", priority=True),
+        Binding("f12", "switch_mode", "Tryb graficzny", key_display="F12", priority=True),
         Binding("ctrl+p", "command_palette", "Polecenia", key_display="^p", priority=True,
                 tooltip="Paleta poleceń"),
         *[Binding(str(n), f"goto('{key}')", label, show=False)
           for n, (key, label, _) in enumerate(SECTIONS, start=1)],
     ]
 
-    def __init__(self, ctrl: AppController, splash: bool | None = None) -> None:
+    def __init__(self, ctrl: AppController, splash: bool | None = None,
+                 can_switch: bool = True) -> None:
         super().__init__()
         self.ctrl = ctrl
         self.splash = ctrl.settings.show_splash if splash is None else splash
+        self.can_switch = can_switch
         for theme in THEMES:
             self.register_theme(theme)
         self._unsubscribe = ctrl.bus.subscribe(self._on_model_event)
@@ -95,7 +98,8 @@ class SkarbonkaApp(App):
         self.theme_changed_signal.subscribe(self, self._theme_changed)
         self._update_period()
         menu = self.query_one("#menu", OptionList)
-        menu.highlighted = 0
+        section = self.ctrl.ui_state.get(UI_SECTION, "dashboard")
+        self._show(section if section in PANE_CLASSES else "dashboard")
         menu.focus()
         if self.splash:
             self.push_screen(SplashScreen(animate=self.ctrl.settings.animations))
@@ -150,6 +154,7 @@ class SkarbonkaApp(App):
             switcher.current = key
             pane = self.current_pane
             pane.on_activated()
+        self.ctrl.ui_state[UI_SECTION] = key
         self.query_one("#menu", OptionList).highlighted = \
             [k for k, _, _ in SECTIONS].index(key)
 
@@ -184,14 +189,19 @@ class SkarbonkaApp(App):
     def _budget_warning(self, category_id: int, kind: Kind) -> None:
         if kind is not Kind.EXPENSE:
             return
-        for st in self.ctrl.budget_status(category_id):
-            level = self.ctrl.budget_level(st)
-            if level == "over":
-                self.notify(f"{st.category.display}: przekroczono budżet "
-                            f"({st.ratio * 100:.0f}%)", title="✗ Budżet", severity="error")
-            elif level == "warn":
-                self.notify(f"{st.category.display}: wykorzystano {st.ratio * 100:.0f}% "
-                            f"budżetu", title="! Budżet", severity="warning")
+        warning = self.ctrl.budget_warning(category_id)
+        if warning:
+            level, text = warning
+            self.notify(text, title="✗ Budżet" if level == "over" else "! Budżet",
+                        severity="error" if level == "over" else "warning")
+
+    def action_switch_mode(self) -> None:
+        """Zamyka widok tekstowy i prosi o uruchomienie graficznego (ten sam kontroler)."""
+        if not self.can_switch:
+            self.notify("Tryb graficzny jest niedostępny (brak środowiska graficznego "
+                        "lub biblioteki PySide6).", title="Tryb graficzny", severity="warning")
+            return
+        self.exit("gui")
 
     def delete_transaction(self, tx_id: int) -> None:
         tx = self.ctrl.get_transaction(tx_id)
@@ -247,6 +257,8 @@ class SkarbonkaApp(App):
         yield SystemCommand("Kopia zapasowa JSON", "Zapisz wszystkie dane",
                             lambda: self._export("json"))
         yield SystemCommand("Pomoc", "Skróty klawiszowe [F1]", self.action_help)
+        yield SystemCommand("Przełącz na tryb graficzny", "Okno PySide6 z tymi samymi danymi [F12]",
+                            self.action_switch_mode)
         yield from super().get_system_commands(screen)
 
     def _export(self, fmt: str) -> None:
