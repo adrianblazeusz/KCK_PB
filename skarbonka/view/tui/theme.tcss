@@ -1,0 +1,139 @@
+/* Style widoku tekstowego. Kolory pochodzą z aktywnego motywu ($primary, $success...). */
+
+Screen { background: $background; }
+
+#body { height: 1fr; }
+
+/* ---------------------------------------------------------------- menu boczne */
+#sidebar {
+    width: 26;
+    background: $surface;
+    border-right: tall $panel;
+    padding: 1 0 0 0;
+}
+#menu {
+    height: auto;
+    border: none;
+    background: $surface;
+    padding: 0 1;
+}
+#menu:focus { border: none; }
+#menu > .option-list--option { padding: 0 1; }
+#menu:focus > .option-list--option-highlighted { background: $primary; color: $background; text-style: bold; }
+#menu > .option-list--option-highlighted { background: $panel; text-style: bold; }
+#period-box {
+    margin: 2 1 0 1;
+    width: 100%;
+    content-align: center middle;
+    color: $primary;
+    text-style: bold;
+}
+#sidebar-hint { margin: 1 1; color: $text-muted; dock: bottom; }
+
+#content { width: 1fr; padding: 0 1; }
+Pane { height: 1fr; }
+
+/* ------------------------------------------------------------------- panele */
+.panel {
+    border: round $panel-lighten-1;
+    padding: 0 1;
+    height: auto;
+}
+.panel:focus-within { border: round $primary; }
+.panel-title { color: $primary; text-style: bold; margin-bottom: 0; }
+.grow { height: 1fr; width: 1fr; }
+.dash-row { height: auto; }
+.dash-row.grow { height: 1fr; }
+.hint { color: $text-muted; text-style: italic; padding: 0 1; }
+
+/* pulpit */
+#cards { height: auto; }
+#accounts-panel { width: 1fr; }
+#alerts-panel { width: 1fr; }
+#spark-panel { width: 36; height: 1fr; }
+#spark { height: 6; margin-top: 1; }
+#spark > .sparkline--max-color { color: $error; }
+#spark > .sparkline--min-color { color: $success 50%; }
+#spark-caption { color: $text-muted; margin-top: 1; }
+#recent { height: 1fr; }
+
+/* transakcje */
+.filters { height: 1; margin-bottom: 1; }
+.filters > * { margin-right: 2; }
+#search { width: 1fr; }
+#flt-period { width: 26; }
+#flt-kind, #flt-cat, #flt-acc { width: 1fr; }
+#tx-table { height: 1fr; }
+#tx-status { height: 1; background: $panel; width: 100%; }
+
+/* budżety */
+#budget-summary { padding: 1 1; width: 100%; background: $surface; }
+#budget-list { height: 1fr; margin-top: 1; }
+
+/* statystyki */
+.toolbar { height: auto; margin-bottom: 1; }
+.toolbar-label { padding: 1 1 0 0; }
+#months { width: 22; }
+#legend { padding: 1 2; }
+#trend { height: 14; }
+
+/* waluty */
+#rate-status-row { height: 3; align: left middle; }
+#rate-status { width: 1fr; padding: 1 1; }
+#rate-loading { width: 8; height: 1; }
+#fetch { margin: 1 0; }
+.converter-row { height: auto; }
+#conv-amount { width: 20; }
+#conv-from, #conv-to { width: 14; }
+#swap { margin: 1 1; min-width: 5; }
+#conv-result { padding: 1 1; text-style: bold; }
+#rates { height: 1fr; }
+
+/* ustawienia */
+#settings-scroll { padding-right: 1; }
+.section-title {
+    color: $primary;
+    text-style: bold;
+    border-bottom: solid $panel-lighten-1;
+    width: 100%;
+    margin-top: 1;
+}
+.setting { height: auto; }
+.setting-label { width: 30; padding: 1 1; }
+.setting Select { width: 34; }
+.setting Input { width: 1fr; }
+.setting Input.short { width: 10; }
+.setting-error { color: $error; padding: 1 1; }
+.buttons { height: auto; margin: 1 0; }
+.buttons Button { margin-right: 1; }
+.small-table { height: auto; max-height: 12; }
+
+/* ------------------------------------------------------------- okna modalne */
+ModalScreen { align: center middle; background: $background 70%; }
+SplashScreen { background: $background; }
+.dialog {
+    width: 64;
+    height: auto;
+    max-height: 95%;
+    overflow-y: auto;
+    border: thick $primary;
+    background: $surface;
+    padding: 1 2;
+}
+.dialog.wide { width: 90; }
+.dialog.help { height: 90%; }
+.dialog-title { text-style: bold; color: $primary; width: 100%; content-align: center middle; margin-bottom: 1; }
+.dialog-body { margin-bottom: 1; }
+.dialog-buttons { height: auto; align: right middle; margin-top: 1; }
+.dialog-buttons Button { margin-left: 1; }
+.field-label { color: $text-muted; margin-top: 1; }
+.field-hint { color: $text-muted; text-style: italic; }
+.field-error { color: $error; height: auto; display: none; }
+.field-error.-visible { display: block; }
+#tx-form .row { height: auto; }
+#tx-form .col { width: 1fr; height: auto; margin-right: 1; }
+#tx-form .col.narrow { width: 14; }
+#f-kind { layout: horizontal; width: 100%; height: auto; }
+#preview { margin-top: 1; padding: 0 1; background: $panel; width: 100%; }
+
+Toast { width: 50; }
