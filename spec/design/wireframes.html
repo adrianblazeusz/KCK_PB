@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skarbonka Plus: wireframes lo-fi</title>
+<style>
+/* Wireframes celowo w skali szarości: oceniamy układ, hierarchię i przepływ, nie kolory. */
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 "Inter", system-ui, sans-serif; background: #ECEDEF; color: #222; }
+header { padding: 28px 40px 8px; }
+header h1 { margin: 0 0 6px; font-size: 26px; }
+header p { margin: 0; color: #555; max-width: 900px; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 12px 40px 0; color: #444; font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 28px; padding: 24px 40px 48px; }
+.wf { background: #fff; border-radius: 14px; padding: 18px; display: grid; grid-template-columns: 260px 1fr; gap: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.wf.wide { grid-column: 1 / -1; grid-template-columns: 760px 1fr; }
+.wf h2 { grid-column: 1 / -1; margin: 0; font-size: 16px; }
+.wf h2 small { font-weight: 400; color: #666; margin-left: 8px; }
+.phone { width: 260px; height: 540px; border: 2px solid #333; border-radius: 30px; padding: 26px 12px 0; position: relative; overflow: hidden; background: #FAFAFA; }
+.desk { width: 760px; height: 440px; border: 2px solid #333; border-radius: 8px; display: grid; grid-template-columns: 150px 1fr; overflow: hidden; background: #FAFAFA; }
+.b { background: #DADCE0; border-radius: 6px; position: relative; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; color: #555; font-size: 11px; text-align: center; padding: 4px; }
+.b.dark { background: #9EA2AA; color: #fff; }
+.b.line { background: none; border: 1.5px dashed #9EA2AA; }
+.b.txt { background: none; justify-content: flex-start; color: #333; font-size: 12px; padding: 0; }
+.b.round { border-radius: 50%; }
+.row { display: flex; gap: 8px; }
+.row > .b { flex: 1; }
+.n { position: absolute; top: -7px; left: -7px; width: 20px; height: 20px; border-radius: 10px; background: #E0322B; color: #fff; font: 700 11px/20px sans-serif; text-align: center; z-index: 2; box-shadow: 0 0 0 2px #fff; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; border-top: 1.5px solid #999; display: flex; background: #F2F2F2; }
+.tabbar i { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font: normal 9px/1 sans-serif; color: #666; gap: 4px; }
+.tabbar i::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: #BBB; }
+.tabbar i.on { color: #000; font-weight: 700; }
+.tabbar i.on::before { background: #333; }
+.fab { position: absolute; right: 12px; bottom: 64px; width: 44px; height: 44px; border-radius: 12px; background: #333; color: #fff; display: grid; place-items: center; font-size: 22px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 120px; background: #fff; border-top: 2px solid #333; border-radius: 20px 20px 0 0; padding: 10px 12px; }
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.25); }
+.notes ol { margin: 0; padding-left: 20px; }
+.notes li { margin-bottom: 6px; }
+.notes li::marker { color: #E0322B; font-weight: 700; }
+.notes .meta { color: #666; font-size: 12px; margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px; }
+.notes .why { background: #F6F6F6; border-left: 3px solid #999; padding: 8px 10px; font-size: 12.5px; margin-top: 10px; }
+.side { background: #EFEFEF; border-right: 1.5px solid #999; padding: 14px 10px; }
+.side .b { height: 22px; justify-content: flex-start; padding-left: 8px; }
+.main { padding: 14px 16px; position: relative; }
+.grid12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Skarbonka Plus · wireframes lo-fi</h1>
+  <p>Szkice układu kluczowych ekranów. Czerwone numery odpowiadają elementom opisanym w
+  <code>05-ekrany.md</code>. Kolory, typografia i treści docelowe są w prototypie hi-fi
+  (<code>prototyp.html</code>). Wireframes celowo są szare: służą do oceny hierarchii,
+  kolejności i przepływu, a nie wyglądu.</p>
+</header>
+<div class="legend">
+  <span><b class="b dark" style="width:28px;height:14px;margin:0"></b> akcja główna / element aktywny</span>
+  <span><b class="b" style="width:28px;height:14px;margin:0"></b> treść / pole</span>
+  <span><b class="b line" style="width:28px;height:14px;margin:0"></b> obszar opcjonalny / pusty</span>
+  <span><b style="display:inline-block;width:16px;height:16px;border-radius:8px;background:#E0322B"></b> numer elementu</span>
+</div>
+
+<main class="board">
+
+  <!-- S-01 + S-02 -->
+  <section class="wf">
+    <h2>S-01 Powitanie <small>F-03 · FL-01</small></h2>
+    <div class="phone">
+      <div class="b round" style="width:150px;height:150px;margin:30px auto 18px"><span class="n">1</span>ilustracja</div>
+      <div class="b" style="height:44px"><span class="n">2</span>tytuł + 1 zdanie korzyści</div>
+      <div class="row" style="justify-content:center;gap:6px;margin:12px 0 90px"><b class="b dark" style="flex:none;width:18px;height:6px;margin:0"></b><b class="b" style="flex:none;width:6px;height:6px;margin:0"></b><b class="b" style="flex:none;width:6px;height:6px;margin:0"></b></div>
+      <div class="b dark" style="height:40px"><span class="n">3</span>Zaczynamy</div>
+      <div class="b txt" style="height:24px;justify-content:center"><span class="n">4</span>Mam już konto</div>
+    </div>
+    <div class="notes"><ol>
+      <li>Ilustracja świnki z monetą: krótka animacja, statyczna przy ograniczonym ruchu.</li>
+      <li>Karuzela 3 kart korzyści (bank i paragony, wspólny budżet, cele), kropki postępu.</li>
+      <li>Jedna akcja główna na dole, w zasięgu kciuka.</li>
+      <li>Logowanie jako link drugorzędny.</li>
+    </ol><div class="why">Dlaczego tak: nowy użytkownik ma tylko jedną decyzję. Treść korzyści, nie funkcji.</div></div>
+  </section>
+
+  <section class="wf">
+    <h2>S-02 Rejestracja <small>F-01, F-02 · FL-01</small></h2>
+    <div class="phone">
+      <div class="b txt" style="height:30px;font-size:16px;font-weight:700">Załóż konto</div>
+      <div class="b" style="height:34px"><span class="n">1</span>Apple</div>
+      <div class="b" style="height:34px">Google</div>
+      <div class="b txt" style="height:18px;justify-content:center"><span class="n">2</span>lub e-mailem</div>
+      <div class="b txt" style="height:14px">E-mail</div>
+      <div class="b line" style="height:34px"><span class="n">3</span></div>
+      <div class="b txt" style="height:14px">Hasło</div>
+      <div class="b line" style="height:34px;border-color:#E0322B"><span class="n">4</span>👁</div>
+      <div class="b txt" style="height:14px;color:#E0322B">✗ komunikat błędu pod polem</div>
+      <div class="b dark" style="height:40px;margin-top:14px"><span class="n">5</span>Załóż konto</div>
+      <div class="b txt" style="height:30px;justify-content:center"><span class="n">6</span>regulamin · polityka</div>
+    </div>
+    <div class="notes"><ol>
+      <li>Dostawcy tożsamości na górze: najszybsza ścieżka.</li>
+      <li>Separator.</li>
+      <li>Etykieta zawsze NAD polem (nie placeholder).</li>
+      <li>Hasło: pokaż/ukryj, miernik siły, błąd pod polem.</li>
+      <li>Akcja główna.</li>
+      <li>Linki prawne, przełącznik logowanie/rejestracja.</li>
+    </ol></div>
+  </section>
+
+  <!-- S-03 -->
+  <section class="wf">
+    <h2>S-03 Pulpit <small>F-13, F-14, F-22, F-25 · FL-02, FL-06</small></h2>
+    <div class="phone">
+      <div class="row"><div class="b" style="flex:none;width:24px;height:24px">‹</div><div class="b" style="height:24px"><span class="n">1</span>Grudzień 2026</div><div class="b" style="flex:none;width:24px;height:24px">›</div><div class="b" style="flex:none;width:24px;height:24px">🔔</div></div>
+      <div class="b dark" style="height:104px;flex-direction:column;align-items:flex-start;padding:10px"><span class="n">2</span>MOŻESZ JESZCZE WYDAĆ<br><b style="font-size:20px">1 330 zł</b>ok. 95 zł dziennie<br>▬▬▬▬▬▬▭▭▭</div>
+      <div class="row"><div class="b" style="height:60px"><span class="n">3</span>konto 1</div><div class="b" style="height:60px">konto 2</div><div class="b line" style="height:60px;flex:.4">…</div></div>
+      <div class="b" style="height:80px;flex-direction:column"><span class="n">4</span>WYMAGA UWAGI<br>✗ budżet · ! rachunek · ? do przejrzenia</div>
+      <div class="b" style="height:62px"><span class="n">5</span>wykres dzienny + prognoza</div>
+      <div class="b" style="height:70px"><span class="n">6</span>ostatnie 5 transakcji</div>
+      <div class="fab"><span class="n">8</span>+</div>
+      <div class="tabbar"><i class="on">Pulpit</i><i>Transakcje</i><i>Budżety</i><i>Cele</i><i>Więcej</i></div>
+    </div>
+    <div class="notes"><ol>
+      <li>Przełącznik okresu wspólny dla Pulpitu, Transakcji, Budżetów i Raportów.</li>
+      <li><b>Karta bezpiecznej kwoty</b>: odpowiedź na główne pytanie użytkownika, dotknięcie rozpisuje wzór.</li>
+      <li>Konta przewijane poziomo, czas synchronizacji.</li>
+      <li>Maks. 3 sprawy wymagające działania, każda z akcją.</li>
+      <li>Wydatki dzień po dniu + linia prognozy.</li>
+      <li>Ostatnie transakcje z linkiem do listy.</li>
+      <li>(niżej) Najbliższe cele.</li>
+      <li>FAB: dotknięcie = szybkie dodawanie, przytrzymanie = skaner.</li>
+    </ol><div class="why">Hierarchia: liczba → problemy → kontekst → historia. Po dodaniu wydatku odświeżają się tylko ②, ⑤ i ⑥.</div></div>
+  </section>
+
+  <!-- S-04 -->
+  <section class="wf">
+    <h2>S-04 Transakcje <small>F-05, F-08, F-11</small></h2>
+    <div class="phone">
+      <div class="b txt" style="height:28px;font-size:16px;font-weight:700">Transakcje</div>
+      <div class="b line" style="height:34px"><span class="n">1</span>⌕ szukaj</div>
+      <div class="row"><div class="b dark" style="height:22px"><span class="n">2</span>grudzień ×</div><div class="b" style="height:22px">typ</div><div class="b" style="height:22px">kategorie</div></div>
+      <div class="b txt" style="height:16px"><span class="n">3</span>24 transakcje · wydatki · przychody</div>
+      <div class="b" style="height:40px;background:#C9CBD0"><span class="n">4</span>! Do przejrzenia (2) · Przejrzyj</div>
+      <div class="b txt" style="height:14px;font-size:10px"><span class="n">5</span>DZIŚ ··················· -402,19 zł</div>
+      <div class="b" style="height:44px"><span class="n">6</span>○ opis · kategoria · konto · 🏦 ····· kwota</div>
+      <div class="b" style="height:44px">○ ······························ kwota</div>
+      <div class="b txt" style="height:14px;font-size:10px">ŚR. 16 GRUDNIA ············ -56,14 zł</div>
+      <div class="b" style="height:44px">○ ······························ kwota</div>
+      <div class="fab">+</div>
+      <div class="tabbar"><i>Pulpit</i><i class="on">Transakcje</i><i>Budżety</i><i>Cele</i><i>Więcej</i></div>
+    </div>
+    <div class="notes"><ol>
+      <li>Wyszukiwanie na żywo ze składnią („>100”).</li>
+      <li>Aktywne filtry jako chipy z „×”.</li>
+      <li>Podsumowanie wyniku (liczba mnoga wg N-08).</li>
+      <li>Transakcje bankowe bez pewnej kategorii.</li>
+      <li>Nagłówek dnia z sumą.</li>
+      <li>Wiersz: przesunięcie w lewo usuń, w prawo kategoria (+ menu jako alternatywa).</li>
+    </ol></div>
+  </section>
+
+  <!-- S-06 -->
+  <section class="wf">
+    <h2>S-06 Szybkie dodawanie (arkusz) <small>F-04, F-06 · FL-02</small></h2>
+    <div class="phone">
+      <div class="b" style="height:100px">pulpit (przyciemniony)</div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="b" style="width:30px;height:4px;margin:0 auto 10px"></div>
+        <div class="row"><div class="b dark" style="height:28px"><span class="n">1</span>▼ Wydatek</div><div class="b" style="height:28px">▲ Przychód</div><div class="b" style="height:28px">⇄</div></div>
+        <div class="row" style="align-items:center"><div class="b line" style="height:50px;font-size:22px;font-weight:700"><span class="n">2</span>12,50</div><div class="b" style="flex:none;width:34px;height:30px">zł</div></div>
+        <div class="row"><div class="b dark" style="height:24px"><span class="n">3</span>Jedzenie</div><div class="b" style="height:24px">Transport</div><div class="b" style="height:24px">…</div></div>
+        <div class="row"><div class="b" style="height:30px"><span class="n">4</span>Dziś</div><div class="b" style="height:30px">konto ▾</div></div>
+        <div class="b line" style="height:30px">opis (podpowiedzi)</div>
+        <div class="b txt" style="height:16px"><span class="n">5</span>Więcej opcji ▾</div>
+        <div class="b" style="height:28px"><span class="n">6</span>Podgląd: ▼ 12,50 zł · Jedzenie</div>
+        <div class="b dark" style="height:38px"><span class="n">7</span>Zapisz wydatek</div>
+      </div>
+    </div>
+    <div class="notes"><ol>
+      <li>Typ: segmenty, kolor + strzałka.</li>
+      <li>Kwota: duża, klawiatura numeryczna otwarta od razu.</li>
+      <li>5 podpowiedzianych kategorii (godzina, miejsce, historia).</li>
+      <li>Data i konto z domyślnymi wartościami.</li>
+      <li>Rzadkie opcje schowane: powtarzanie, załącznik, podział.</li>
+      <li>Podgląd: potwierdzenie przed zapisem (jak w prototypie GUI).</li>
+      <li>Zapisz nad klawiaturą, aktywny od kwoty &gt; 0.</li>
+    </ol><div class="why">Ścieżka minimalna: + → kwota → Zapisz (3 dotknięcia).</div></div>
+  </section>
+
+  <!-- S-07/S-08 -->
+  <section class="wf">
+    <h2>S-07 Skaner i S-08 Weryfikacja <small>F-20 · FL-03</small></h2>
+    <div class="phone" style="background:#555">
+      <div class="b" style="height:22px;background:#333;color:#eee;width:150px;margin:6px auto"><span class="n">2</span>Trzymaj nieruchomo…</div>
+      <div class="b line" style="height:300px;width:170px;margin:16px auto;border-color:#fff;color:#fff;border-width:3px"><span class="n">1</span>ramka wykrytego paragonu</div>
+      <div class="row" style="position:absolute;bottom:20px;left:12px;right:12px;align-items:center"><div class="b" style="height:36px;background:#777;color:#fff"><span class="n">3</span>ϟ</div><div class="b round dark" style="flex:none;width:60px;height:60px;background:#eee;color:#333">●</div><div class="b" style="height:36px;background:#777;color:#fff">galeria</div></div>
+    </div>
+    <div class="notes"><ol>
+      <li>Ramka pulsuje po wykryciu, zdjęcie robi się samo, gdy obraz jest ostry.</li>
+      <li>Wskazówki tekstowe (ogłaszane przez czytnik ekranu) + wibracja.</li>
+      <li>Latarka, wyzwalacz ręczny, galeria/PDF.</li>
+    </ol>
+    <p style="margin-top:14px"><b>S-08 Weryfikacja:</b> miniatura ①, pola odczytane ② (niepewne wyróżnione i oznaczone „! Sprawdź”), pozycje ③, karta dopasowania do transakcji bankowej ④, akcje ⑤. Układ w prototypie hi-fi.</p></div>
+  </section>
+
+  <!-- S-09 -->
+  <section class="wf">
+    <h2>S-09 Budżety i S-10 Edycja limitu <small>F-13, F-14 · FL-06</small></h2>
+    <div class="phone">
+      <div class="b txt" style="height:28px;font-size:16px;font-weight:700">Budżety</div>
+      <div class="b" style="height:62px;flex-direction:column"><span class="n">1</span>1 759 / 2 500 zł<br>▬▬▬▬▬▬▭▭ · ✗ przekroczone: 2</div>
+      <div class="b" style="height:50px;flex-direction:column;align-items:stretch;padding:6px"><span class="n">2</span><span style="display:flex;justify-content:space-between">○ Rachunki <b>105% ✗</b></span>▬▬▬▬▬▬▬▬▬▬<span style="text-align:left;font-size:10px">315 / 300 zł · ponad o 15 zł</span></div>
+      <div class="b" style="height:50px;flex-direction:column;align-items:stretch;padding:6px"><span style="display:flex;justify-content:space-between">○ Zakupy <b>102% ✗</b></span>▬▬▬▬▬▬▬▬▬▬</div>
+      <div class="b" style="height:50px;flex-direction:column;align-items:stretch;padding:6px"><span style="display:flex;justify-content:space-between">○ Jedzenie <b>62% ✓</b></span>▬▬▬▬▬▬▭▭▭▭</div>
+      <div class="b line" style="height:34px"><span class="n">3</span>Kategorie bez limitu (2) ▾</div>
+      <div class="b txt" style="height:20px"><span class="n">4</span>Kopiuj z poprzedniego · Zaproponuj</div>
+      <div class="tabbar"><i>Pulpit</i><i>Transakcje</i><i class="on">Budżety</i><i>Cele</i><i>Więcej</i></div>
+    </div>
+    <div class="notes"><ol>
+      <li>Podsumowanie wszystkich limitów i bezpieczna kwota dziennie.</li>
+      <li>Paski posortowane: przekroczone, blisko, w normie. Status zawsze znak + tekst.</li>
+      <li>Kategorie bez limitu zwinięte.</li>
+      <li>Akcje masowe.</li>
+    </ol><div class="why">S-10 (arkusz): pole limitu + „Średnio wydajesz 980 zł/mies.” + chipy 900 / 1 000 / 1 200 + przełącznik przenoszenia + Usuń limit.</div></div>
+  </section>
+
+  <!-- S-12 -->
+  <section class="wf">
+    <h2>S-11 Cele i S-12 Szczegóły celu <small>F-18, F-19 · FL-07</small></h2>
+    <div class="phone">
+      <div class="row"><div class="b" style="flex:none;width:24px;height:24px">‹</div><div class="b txt" style="height:24px;font-weight:700">Wakacje 2027</div></div>
+      <div class="b round" style="width:130px;height:130px;margin:10px auto;border:14px solid #9EA2AA;background:#fff">40%</div>
+      <div class="b txt" style="height:20px;justify-content:center;font-weight:700">2 400 z 6 000 zł</div>
+      <div class="b" style="height:20px;width:100px;margin:0 auto 8px">! zagrożony</div>
+      <div class="b txt" style="height:44px;justify-content:center;font-size:11px">W tym tempie osiągniesz cel w sierpniu.<br>Odkładaj 600 zł/mies., aby zdążyć.</div>
+      <div class="row"><div class="b dark" style="height:36px">+ Wpłać</div><div class="b" style="height:36px">− Wypłać</div></div>
+      <div class="b" style="height:80px">wykres wpłat + linia potrzebnego tempa</div>
+      <div class="b" style="height:38px">automatyczne odkładanie [przełącznik]</div>
+    </div>
+    <div class="notes"><p style="margin-top:0">Prognoza jest <b>zdaniem</b>, nie tylko wykresem: użytkownik od razu wie, co zrobić.</p>
+      <p>S-11 (lista): karty z pierścieniem postępu, kwotą, terminem i statusem; zakładki Aktywne / Osiągnięte; stan pusty z przykładami celów.</p></div>
+  </section>
+
+  <!-- S-13 -->
+  <section class="wf">
+    <h2>S-13 Rachunki <small>F-22, F-23 · FL-08</small></h2>
+    <div class="phone">
+      <div class="b txt" style="height:28px;font-size:16px;font-weight:700">Rachunki</div>
+      <div class="b" style="height:40px"><span class="n">1</span>Do końca okresu: 2 rachunki · 1 824 zł</div>
+      <div class="b" style="height:170px"><span class="n">2</span>kalendarz miesiąca<br>● do zapłaty · ✓ zapłacony · ! po terminie</div>
+      <div class="b" style="height:42px"><span class="n">3</span>○ Czynsz · 01.01 ······· [Zapłacone]</div>
+      <div class="b" style="height:42px">○ Spotify · 05.01 ······· [Zapłacone]</div>
+      <div class="b line" style="height:42px"><span class="n">4</span>↻ Wygląda na subskrypcję: Dodaj</div>
+    </div>
+    <div class="notes"><ol>
+      <li>Suma zobowiązań do końca okresu.</li>
+      <li>Kalendarz: znacznik ma kształt i kolor (nie tylko kolor).</li>
+      <li>Lista najbliższych z szybką akcją.</li>
+      <li>Wykryte subskrypcje (C, wersja 1.x).</li>
+    </ol></div>
+  </section>
+
+  <!-- S-16 -->
+  <section class="wf">
+    <h2>S-16 Połączenie z bankiem <small>F-10 · FL-04</small></h2>
+    <div class="phone">
+      <div class="b txt" style="height:26px;font-weight:700">‹ Połącz bank</div>
+      <div class="row"><div class="b" style="height:8px"></div><div class="b dark" style="height:8px"></div><div class="b" style="height:8px"></div></div>
+      <div class="b txt" style="height:16px;font-size:10px;justify-content:space-around">1 Bank · <b>2 Zgoda</b> · 3 Konta</div>
+      <div class="row" style="align-items:center"><div class="b" style="flex:none;width:40px;height:40px">logo</div><div class="b txt" style="height:40px;font-weight:700">mBank</div></div>
+      <div class="b" style="height:50px">✓ Widzimy: salda i historię</div>
+      <div class="b" style="height:50px">✕ Nie widzimy hasła, nie robimy przelewów</div>
+      <div class="b" style="height:50px">⏱ Zgoda na 180 dni, odwołasz zawsze</div>
+      <div class="b txt" style="height:30px;font-size:10px">licencjonowany dostawca PSD2</div>
+      <div class="b dark" style="height:38px">Przejdź do mBanku ↗</div>
+      <div class="b txt" style="height:24px;justify-content:center">Anuluj</div>
+    </div>
+    <div class="notes"><p style="margin-top:0">Krok 2 kreatora zdejmuje największą obawę (bezpieczeństwo) <b>przed</b> przekierowaniem do banku. Wskaźnik kroków pokazuje, ile zostało.</p>
+      <p>Krok 1: wyszukiwarka + siatka logotypów. Krok 3: lista kont z checkboxami i wyborem Wspólne / Prywatne.</p></div>
+  </section>
+
+  <!-- WEB -->
+  <section class="wf wide">
+    <h2>Web ≥ 1024 px: Pulpit <small>F-14, F-32 · nawigacja 4.3</small></h2>
+    <div class="desk">
+      <div class="side">
+        <div class="b txt" style="height:26px;font-weight:700"><span class="n">1</span>🐷 Skarbonka</div>
+        <div class="b dark">Pulpit</div><div class="b">Transakcje</div><div class="b">Budżety</div><div class="b">Cele</div><div class="b">Rachunki</div><div class="b">Raporty</div><div class="b">Konta</div><div class="b">Gospodarstwo</div>
+        <div class="b" style="margin-top:60px">Ustawienia</div>
+      </div>
+      <div class="main">
+        <div class="row" style="align-items:center"><div class="b txt" style="height:30px;font-size:18px;font-weight:700;flex:.5">Pulpit</div><div class="b line" style="height:26px"><span class="n">2</span>Ctrl K szukaj</div><div class="b" style="height:26px">‹ Grudzień 2026 ›</div><div class="b" style="height:26px;flex:.5">↶ Cofnij</div><div class="b" style="height:26px;flex:.6">+ Przychód</div><div class="b dark" style="height:26px;flex:.6"><span class="n">3</span>+ Wydatek</div></div>
+        <div class="grid12" style="margin-top:10px">
+          <div class="b dark" style="grid-column: span 5; height:120px">bezpieczna kwota</div>
+          <div class="b" style="grid-column: span 4; height:120px">konta</div>
+          <div class="b" style="grid-column: span 3; height:120px">wymaga uwagi</div>
+          <div class="b" style="grid-column: span 8; height:200px"><span class="n">4</span>tabela ostatnich transakcji (sortowanie, ↑↓ Enter)</div>
+          <div class="b" style="grid-column: span 4; height:200px"><span class="n">5</span>paski budżetów</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><ol>
+      <li>Sidebar 248 px, zwijany do 72 px (<code>Ctrl+B</code>).</li>
+      <li>Paleta poleceń <code>Ctrl+K</code>.</li>
+      <li>Akcje w nagłówku ze skrótami z prototypu: <code>Ctrl+N</code>, <code>Ctrl+I</code>, <code>Ctrl+Z</code>.</li>
+      <li>Tabela zamiast listy; szczegóły w panelu bocznym 420 px.</li>
+      <li>Budżety widoczne obok, bez przechodzenia do sekcji.</li>
+    </ol><div class="why">Ta sama hierarchia co na mobile (kwota → uwaga → historia), rozłożona na siatkę 12 kolumn.</div></div>
+  </section>
+
+</main>
+</body>
+</html>

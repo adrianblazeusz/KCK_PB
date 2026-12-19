@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skarbonka Plus: style guide</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* Wysoki kontrast: paleta CONTRAST z prototypu (skarbonka/view/gui/style.py) */
+[data-theme="contrast"] {
+  --color-bg: #000000; --color-surface: #000000; --color-surface-2: #1C1C1C;
+  --color-border: #FFFFFF; --color-divider: #FFFFFF;
+  --color-text: #FFFFFF; --color-text-muted: #E0E0E0;
+  --color-primary: #FFFF00; --color-on-primary: #000000; --color-primary-text: #FFFF00;
+  --color-primary-soft: #333300;
+  --color-income: #00FF00; --color-income-soft: #003300;
+  --color-expense: #FF5050; --color-expense-soft: #330000;
+  --color-warning: #FFAA00; --color-warning-soft: #332200;
+  --color-info: #00FFFF; --color-info-soft: #003333;
+  --color-focus: #00FFFF;
+  --shadow-1: none; --shadow-2: none; --shadow-3: none;
+}
+[data-theme="contrast"] .card, [data-theme="contrast"] .comp { border: 2px solid var(--color-border); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: var(--text-body); color: var(--color-text); background: var(--color-bg); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.num { font-feature-settings: var(--font-num); white-space: nowrap; }
+.muted { color: var(--color-text-muted); }
+.small { font: var(--text-small); }
+.caption { font: var(--text-caption); }
+.overline { font: var(--text-overline); letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0; }
+.inc { color: var(--color-income); } .exp { color: var(--color-expense); }
+.warn { color: var(--color-warning); } .info { color: var(--color-info); }
+
+/* ---------------------------------------------------------------- układ strony */
+header.top { position: sticky; top: 0; z-index: 10; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  padding: 12px 24px; background: #1E2230; color: #fff; }
+header.top h1 { font: var(--text-h3); margin: 0; }
+header.top nav { display: flex; gap: 4px; flex-wrap: wrap; }
+header.top nav a { color: #DDE1EC; text-decoration: none; font: var(--text-small); padding: 6px 10px; border-radius: 8px; }
+header.top nav a:hover { background: #343A50; }
+.seg-tools { margin-left: auto; display: inline-flex; background: #343A50; border-radius: 10px; padding: 3px; }
+.seg-tools button { border: 0; background: none; color: #fff; padding: 6px 12px; border-radius: 8px; font: var(--text-small); }
+.seg-tools button[aria-pressed="true"] { background: #F9A826; color: #1E2230; font-weight: 600; }
+main { max-width: var(--content-max); margin: 0 auto; padding: 24px; }
+section { margin-bottom: 48px; scroll-margin-top: 72px; }
+section > h2 { font: var(--text-h1); margin: 0 0 4px; }
+section > p.lead { color: var(--color-text-muted); margin: 0 0 20px; max-width: 760px; }
+h3 { font: var(--text-h2); margin: 24px 0 12px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.g4 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.card { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: 20px; }
+.comp { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: 20px; }
+.comp > header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; }
+.comp > header b { font: var(--text-caption); background: var(--color-primary-soft); color: var(--color-primary-text); padding: 2px 8px; border-radius: 6px; }
+.comp > header h4 { font: var(--text-h3); margin: 0; }
+.comp > p { font: var(--text-small); color: var(--color-text-muted); margin: 12px 0 0; }
+.states { display: flex; flex-wrap: wrap; gap: 16px 12px; align-items: flex-end; }
+.state { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.state > span { font: var(--text-caption); color: var(--color-text-muted); }
+
+/* ---------------------------------------------------------------- paleta */
+.swatch { border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-1); }
+.swatch .chip-color { height: 72px; display: flex; align-items: flex-end; padding: 8px 10px; font: var(--text-h3); }
+.swatch .meta { padding: 10px 12px; font: var(--text-small); }
+.swatch code { font: 500 12px/16px var(--font-mono); }
+.ratio { display: inline-block; margin-top: 4px; font: var(--text-caption); padding: 1px 6px; border-radius: 6px; background: var(--color-surface-2); }
+.ratio.ok::before { content: "✓ "; color: var(--color-income); }
+.ratio.bad::before { content: "✗ "; color: var(--color-expense); }
+.cats { display: flex; gap: 8px; flex-wrap: wrap; }
+.cats div { width: 72px; text-align: center; font: var(--text-caption); }
+.cats i { display: block; height: 48px; border-radius: 10px; margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- typografia */
+.type-row { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--color-divider); }
+.type-row code { font: 500 12px/16px var(--font-mono); color: var(--color-text-muted); }
+table.plain { border-collapse: collapse; width: 100%; font: var(--text-small); }
+table.plain th, table.plain td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--color-divider); vertical-align: top; }
+table.plain th { font: var(--text-caption); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
+table.plain td.r { text-align: right; }
+
+/* ---------------------------------------------------------------- odstępy */
+.space-row { display: flex; align-items: center; gap: 12px; font: var(--text-small); margin: 6px 0; }
+.space-row i { display: block; height: 16px; background: var(--color-primary); border-radius: 2px; }
+.space-row code { width: 90px; font: 500 12px/16px var(--font-mono); }
+.radius-demo, .shadow-demo { height: 80px; background: var(--color-surface); border: 2px solid var(--color-border); display: grid; place-items: center; font: var(--text-caption); }
+.shadow-demo { border: 0; border-radius: var(--radius-md); }
+
+/* ---------------------------------------------------------------- K-01 przycisk */
+.btn { height: var(--control-h); border-radius: var(--radius-sm); border: 0; padding: 0 20px; font: var(--text-body-strong);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease-standard), filter var(--dur-fast); }
+.btn:active, .btn.is-pressed { transform: scale(.98); filter: brightness(.92); }
+.btn:hover, .btn.is-hover { filter: brightness(1.04); }
+.btn.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.btn.primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn.secondary { background: var(--color-surface-2); color: var(--color-text); }
+.btn.ghost { background: none; color: var(--color-primary-text); }
+.btn.danger { background: none; color: var(--color-expense); box-shadow: inset 0 0 0 1.5px var(--color-expense); }
+.btn.danger.filled { background: var(--color-expense); color: #fff; box-shadow: none; }
+.btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; filter: none; transform: none; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------------- K-02, K-03 pola */
+.field { display: flex; flex-direction: column; gap: 6px; width: 260px; }
+.field label { font: var(--text-caption); color: var(--color-text); }
+.field input { height: var(--control-h); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); padding: 0 14px; }
+.field input:focus, .field input.is-focus { outline: none; border: 2px solid var(--color-primary); padding: 0 13px; }
+.field .help { font: var(--text-small); color: var(--color-text-muted); }
+.field.error input { border: 2px solid var(--color-expense); padding: 0 13px; }
+.field.error .help { color: var(--color-expense); }
+.amount-field { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 2px solid var(--color-primary); width: 300px; }
+.amount-field output { font: var(--text-display); flex: 1; text-align: right; font-feature-settings: var(--font-num); }
+.amount-field button { height: 40px; border: 1px solid var(--color-border); background: var(--color-surface-2); border-radius: var(--radius-sm); padding: 0 12px; font: var(--text-body-strong); }
+
+/* ---------------------------------------------------------------- K-04 karta */
+.k-card { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: 16px; width: 260px; border: 1px solid var(--color-divider); }
+.k-card .head { display: flex; justify-content: space-between; align-items: center; }
+.k-card .head button { border: 0; background: none; color: var(--color-primary-text); font: var(--text-small); font-weight: 600; padding: 0; }
+.k-card .val { font: var(--text-h2); margin-top: 6px; }
+.hero { background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-md); padding: 18px; width: 320px; box-shadow: var(--shadow-2); }
+.hero .overline { color: inherit; opacity: .8; }
+.hero .amount { font: var(--text-display); margin: 6px 0 2px; font-feature-settings: var(--font-num); }
+.progress { height: 8px; border-radius: 4px; background: rgba(30, 34, 48, .18); margin-top: 14px; overflow: hidden; }
+.progress > i { display: block; height: 100%; border-radius: 4px; background: var(--color-on-primary); }
+.hero .meta { display: flex; justify-content: space-between; font: var(--text-caption); margin-top: 6px; opacity: .85; }
+
+/* ---------------------------------------------------------------- K-05 chip */
+.chip { height: 32px; margin: 8px 0; border-radius: var(--radius-xs); border: 1px solid var(--color-border); background: var(--color-surface);
+  padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font: var(--text-small); }
+.chip[aria-pressed="true"] { background: var(--color-primary-soft); border-color: var(--color-primary); font-weight: 600; }
+.chip[aria-pressed="true"]::before { content: "✓"; }
+.chip .x { border: 0; background: none; padding: 0 0 0 4px; font-size: 16px; line-height: 1; }
+
+/* ---------------------------------------------------------------- K-06 nawigacja */
+.tabbar { display: flex; width: 340px; height: var(--tabbar-h); background: var(--color-surface); border-top: 1px solid var(--color-divider); border-radius: 12px; overflow: hidden; }
+.tabbar button { flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: var(--text-caption); color: var(--color-text-muted); position: relative; }
+.tabbar button span { font-size: 22px; line-height: 24px; }
+.tabbar button[aria-current="page"] { color: var(--color-primary-text); font-weight: 700; }
+.tabbar button[aria-current="page"]::before { content: ""; position: absolute; top: 0; width: 32px; height: 4px; border-radius: 0 0 4px 4px; background: var(--color-primary); }
+.sidebar { width: 220px; background: var(--color-surface); border-radius: 12px; padding: 8px; border: 1px solid var(--color-divider); }
+.sidebar a { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 10px; color: var(--color-text); text-decoration: none; font: var(--text-small); }
+.sidebar a:hover { background: var(--color-surface-2); }
+.sidebar a[aria-current="page"] { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+
+/* ---------------------------------------------------------------- K-07 wiersz */
+.tx { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px; background: var(--color-surface); width: 380px; position: relative; }
+.tx + .tx::before { content: ""; position: absolute; top: 0; left: 72px; right: 0; border-top: 1px solid var(--color-divider); }
+.tx.fresh { animation: fresh 1s var(--ease-standard); }
+@keyframes fresh { from { background: var(--color-primary-soft); } to { background: var(--color-surface); } }
+.cat-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; flex: none; }
+.tx .txt { flex: 1; min-width: 0; }
+.tx .txt b { font: var(--text-h3); display: block; }
+.tx .txt span { font: var(--text-small); color: var(--color-text-muted); }
+.tx .amt { font: var(--text-h3); font-feature-settings: var(--font-num); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- K-08 budżet */
+.budget { width: 360px; padding: 8px 0; }
+.budget .row1 { display: flex; justify-content: space-between; font: var(--text-h3); }
+.bar { height: 8px; border-radius: 999px; background: var(--color-surface-2); margin: 8px 0 6px; overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 999px; transition: width var(--dur-slow) var(--ease-standard); }
+.budget .row2 { font: var(--text-small); color: var(--color-text-muted); }
+
+/* ---------------------------------------------------------------- K-09 segment */
+.segment { display: inline-flex; height: 40px; background: var(--color-surface-2); border-radius: var(--radius-sm); padding: 3px; }
+.segment button { border: 0; background: none; border-radius: 8px; padding: 0 18px; font: var(--text-body-strong); color: var(--color-text-muted); }
+.segment button[aria-pressed="true"].e { background: var(--color-expense-soft); color: var(--color-expense); }
+.segment button[aria-pressed="true"].i { background: var(--color-income-soft); color: var(--color-income); }
+
+/* ---------------------------------------------------------------- K-10, K-11 */
+.goal { display: flex; gap: 14px; align-items: center; max-width: 320px; }
+.comp > header b, .segment button { white-space: nowrap; }
+.ring { width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; font: var(--text-caption); font-weight: 700;
+  background: conic-gradient(var(--color-info) calc(var(--p) * 1%), var(--color-surface-2) 0); position: relative; }
+.ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--color-surface); }
+.ring span { position: relative; }
+.acct { display: flex; gap: 12px; align-items: center; max-width: 320px; }
+.logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: #fff; font: 700 14px/1 var(--font-sans); flex: none; }
+.acct .bal { font: var(--text-h2); font-feature-settings: var(--font-num); }
+.tag { font: var(--text-caption); background: var(--color-surface-2); padding: 2px 6px; border-radius: 6px; }
+
+/* ---------------------------------------------------------------- K-12 do K-15 */
+.sheet { width: 340px; background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-3); padding: 8px 20px 20px; }
+.sheet .grip { width: 32px; height: 4px; border-radius: 2px; background: var(--color-border); margin: 0 auto 12px; }
+.scrim-box { background: var(--scrim); padding: 40px 20px 0; border-radius: 16px; display: inline-flex; overflow: hidden; }
+.snackbar { display: flex; align-items: center; gap: 16px; background: var(--color-text); color: var(--color-surface); border-radius: 10px; padding: 12px 8px 12px 16px; width: 360px; box-shadow: var(--shadow-2); font: var(--text-small); }
+.snackbar span { flex: 1; }
+.snackbar button { border: 0; background: none; color: var(--color-primary); font: var(--text-body-strong); padding: 6px 10px; }
+[data-theme="light"] .snackbar button, :root:not([data-theme]) .snackbar button { color: #F9A826; }
+.statusbar-k { width: 380px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font: var(--text-small); }
+.dialog { width: 360px; background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-3); padding: 24px; }
+.dialog h5 { font: var(--text-h2); margin: 0 0 8px; }
+.dialog p { margin: 0 0 20px; }
+.dialog .acts { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ---------------------------------------------------------------- K-16 do K-19 */
+.empty { width: 300px; text-align: center; padding: 12px; }
+.empty h5 { font: var(--text-h3); margin: 8px 0 4px; }
+.empty p { font: var(--text-small); color: var(--color-text-muted); margin: 0 0 16px; }
+.skel { width: 320px; }
+.skel i { display: block; height: 14px; border-radius: 6px; margin: 10px 0;
+  background: linear-gradient(90deg, var(--color-surface-2) 30%, var(--color-divider) 50%, var(--color-surface-2) 70%) 0 0 / 300% 100%;
+  animation: shine 1.2s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.switch-row { display: flex; align-items: center; gap: 16px; width: 280px; justify-content: space-between; }
+.switch { width: 52px; height: 32px; border-radius: 16px; border: 0; background: var(--color-border); position: relative; padding: 0; flex: none; transition: background var(--dur-base); }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform var(--dur-base) var(--ease-standard); }
+.switch[aria-checked="true"] { background: var(--color-primary); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+.fab { width: 56px; height: 56px; border-radius: 16px; border: 0; background: var(--color-primary); color: var(--color-on-primary); font-size: 28px; box-shadow: var(--shadow-2); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.fab.ext { width: auto; padding: 0 20px 0 16px; font: var(--text-body-strong); }
+.fab.ext span { font-size: 26px; }
+
+/* ---------------------------------------------------------------- ruch */
+.motion-demo { display: flex; align-items: center; gap: 16px; }
+.track { flex: 1; height: 40px; background: var(--color-surface-2); border-radius: 10px; position: relative; }
+.dot { position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--color-primary); }
+.track.go .dot { left: calc(100% - 32px); }
+.do-dont td:first-child { color: var(--color-income); }
+.do-dont td:last-child { color: var(--color-expense); }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner, .skel i, .tx.fresh { animation: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🐷 Skarbonka Plus: style guide</h1>
+  <nav aria-label="Sekcje">
+    <a href="#kolory">Kolory</a><a href="#typografia">Typografia</a><a href="#siatka">Siatka</a>
+    <a href="#komponenty">Komponenty</a><a href="#ruch">Ruch</a><a href="#ton">Ton</a>
+  </nav>
+  <div class="seg-tools" role="group" aria-label="Motyw">
+    <button type="button" data-set-theme="light" aria-pressed="true">Jasny</button>
+    <button type="button" data-set-theme="dark" aria-pressed="false">Ciemny</button>
+    <button type="button" data-set-theme="contrast" aria-pressed="false">Wysoki kontrast</button>
+  </div>
+</header>
+
+<main>
+  <p class="muted small">Wizualna wersja dokumentu <a href="../06-style-guide.md">06-style-guide.md</a>.
+    Wszystkie wartości pochodzą z <a href="tokens.css">tokens.css</a>: ta strona nie definiuje własnych kolorów
+    poza paletą wysokiego kontrastu. Współczynniki kontrastu są liczone na żywo z bieżących tokenów (WCAG 2.1).</p>
+
+  <!-- ===================================================================== KOLORY -->
+  <section id="kolory">
+    <h2>6.1 Kolory</h2>
+    <p class="lead">Kolor semantyczny nigdy nie występuje sam: zawsze ze znakiem ▲ ▼ ✓ ! ✗ lub tekstem.
+      Tekst wymaga ≥ 4,5:1, elementy UI ≥ 3:1. Kontrast liczony względem <code>--color-surface</code>
+      (dla <code>on-primary</code> względem <code>primary</code>).</p>
+
+    <h3>Neutralne i marka</h3>
+    <div class="grid g4" id="sw-base"></div>
+    <h3>Znaczenia</h3>
+    <div class="grid g4" id="sw-sem"></div>
+    <h3>Kategorie (dekoracyjne)</h3>
+    <div class="cats" id="sw-cats"></div>
+    <p class="small muted">Kolor kategorii nie niesie informacji: kategorię identyfikuje ikona i nazwa, a wykres ma legendę z procentem i tryb tabeli.</p>
+  </section>
+
+  <!-- ================================================================= TYPOGRAFIA -->
+  <section id="typografia">
+    <h2>6.2 Typografia</h2>
+    <p class="lead">Krój Inter, kwoty z cyframi tabelarycznymi (<code>tnum</code>). Rozmiary skalują się z ustawieniem systemowym do 200%.</p>
+    <div class="card">
+      <div class="type-row"><code>--text-display 40/48</code><div style="font:var(--text-display)" class="num">4 210,35 zł</div></div>
+      <div class="type-row"><code>--text-h1 28/36</code><div style="font:var(--text-h1)">Transakcje</div></div>
+      <div class="type-row"><code>--text-h2 20/28</code><div style="font:var(--text-h2)">Budżety grudnia</div></div>
+      <div class="type-row"><code>--text-h3 16/24</code><div style="font:var(--text-h3)">Biedronka, zakupy tygodniowe</div></div>
+      <div class="type-row"><code>--text-body 16/24</code><div style="font:var(--text-body)">Zostało 180 zł na 9 dni. Zażółć gęślą jaźń.</div></div>
+      <div class="type-row"><code>--text-small 14/20</code><div style="font:var(--text-small)">Jedzenie · mBank · 🧾</div></div>
+      <div class="type-row"><code>--text-caption 12/16</code><div style="font:var(--text-caption)">Kwota w PLN</div></div>
+      <div class="type-row"><code>--text-overline 11/16</code><div class="overline">Przychody</div></div>
+    </div>
+    <h3>Cyfry tabelaryczne</h3>
+    <div class="grid g2">
+      <div class="card"><p class="overline">Z tnum (wymagane)</p>
+        <table class="plain"><tbody>
+          <tr><td>Czynsz</td><td class="r num exp">▼ -1 850,00 zł</td></tr>
+          <tr><td>Biedronka</td><td class="r num exp">▼ -111,11 zł</td></tr>
+          <tr><td>Wypłata</td><td class="r num inc">▲ +7 400,00 zł</td></tr>
+        </tbody></table></div>
+      <div class="card"><p class="overline">Formaty pl-PL</p>
+        <table class="plain"><tbody>
+          <tr><td>Kwota</td><td class="num">1 234,56 zł</td></tr>
+          <tr><td>Waluta obca</td><td class="num">49,99 €</td></tr>
+          <tr><td>Data / godzina</td><td class="num">18.12.2026 · 14:05</td></tr>
+          <tr><td>W listach</td><td>Dziś · Wczoraj · Pon., 15 grudnia</td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== SIATKA -->
+  <section id="siatka">
+    <h2>6.3 Siatka, odstępy, promienie, cienie</h2>
+    <p class="lead">Siatka 4 px. Mobile: 4 kolumny, margines 16. Tablet: 8 kolumn, margines 24. Web: 12 kolumn, maks. 1200 px. Minimalny cel dotyku 48 × 48 px.</p>
+    <div class="grid g3">
+      <div class="card" id="spaces"><p class="overline">Odstępy</p></div>
+      <div class="card"><p class="overline">Promienie</p>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+          <div class="radius-demo" style="border-radius:var(--radius-xs)">xs 6 · chip</div>
+          <div class="radius-demo" style="border-radius:var(--radius-sm)">sm 10 · pole</div>
+          <div class="radius-demo" style="border-radius:var(--radius-md)">md 16 · karta</div>
+          <div class="radius-demo" style="border-radius:var(--radius-lg) var(--radius-lg) 0 0">lg 24 · arkusz</div>
+        </div></div>
+      <div class="card"><p class="overline">Cienie (w ciemnym motywie poziom wyznacza jaśniejsze tło)</p>
+        <div class="grid" style="gap:16px;margin-top:12px">
+          <div class="shadow-demo" style="box-shadow:var(--shadow-1)">shadow-1 · karty</div>
+          <div class="shadow-demo" style="box-shadow:var(--shadow-2)">shadow-2 · FAB, menu</div>
+          <div class="shadow-demo" style="box-shadow:var(--shadow-3)">shadow-3 · arkusze, dialogi</div>
+        </div></div>
+    </div>
+  </section>
+
+  <!-- ================================================================= KOMPONENTY -->
+  <section id="komponenty">
+    <h2>6.5 Komponenty</h2>
+    <p class="lead">Stany wspólne: domyślny, hover (+4% jasności, web), naciśnięty (skala 0,98, +8%), fokus (pierścień 2 px z odstępem 2 px, tylko z klawiatury), wyłączony (krycie 40%), ładowanie (spinner zamiast ikony, szerokość bez zmian). Elementy na tej stronie są interaktywne: najedź, kliknij, użyj Tab.</p>
+
+    <div class="grid" style="gap:16px">
+      <article class="comp">
+        <header><b>K-01</b><h4>Przycisk</h4></header>
+        <div class="states">
+          <div class="state"><span>primary</span><button class="btn primary">💾 Zapisz wydatek</button></div>
+          <div class="state"><span>secondary</span><button class="btn secondary">Anuluj</button></div>
+          <div class="state"><span>ghost</span><button class="btn ghost">Pokaż wszystkie</button></div>
+          <div class="state"><span>danger</span><button class="btn danger">🗑 Usuń</button></div>
+          <div class="state"><span>danger, dialog</span><button class="btn danger filled">Usuń transakcję</button></div>
+        </div>
+        <div class="states" style="margin-top:16px">
+          <div class="state"><span>hover</span><button class="btn primary is-hover">Zapisz wydatek</button></div>
+          <div class="state"><span>naciśnięty</span><button class="btn primary is-pressed">Zapisz wydatek</button></div>
+          <div class="state"><span>fokus</span><button class="btn primary is-focus">Zapisz wydatek</button></div>
+          <div class="state"><span>wyłączony</span><button class="btn primary" aria-disabled="true">Zapisz wydatek</button></div>
+          <div class="state"><span>ładowanie</span><button class="btn primary" aria-busy="true"><i class="spinner" aria-hidden="true"></i> Zapisz wydatek</button></div>
+        </div>
+        <p>Wysokość 48, padding 0 20, promień 10. Maks. jeden przycisk primary na ekran.</p>
+      </article>
+
+      <div class="grid g2">
+        <article class="comp">
+          <header><b>K-02</b><h4>Pole tekstowe</h4></header>
+          <div class="states">
+            <div class="field"><label for="f1">Opis</label><input id="f1" value="Biedronka" aria-describedby="f1h"><span class="help" id="f1h">Podpowiadamy z poprzednich wpisów</span></div>
+            <div class="field"><label for="f2">Opis (fokus)</label><input id="f2" class="is-focus" value="Bied"><span class="help">&nbsp;</span></div>
+            <div class="field error"><label for="f3">Data</label><input id="f3" value="31.02.2026" aria-invalid="true" aria-describedby="f3h"><span class="help" id="f3h">✗ Taki dzień nie istnieje. Wpisz np. 28.02.2026</span></div>
+          </div>
+          <p>Etykieta zawsze nad polem, nigdy sam placeholder. Błąd: ✗, komunikat i obrys expense, <code>aria-invalid</code>.</p>
+        </article>
+        <article class="comp">
+          <header><b>K-03</b><h4>Pole kwoty</h4></header>
+          <div class="amount-field"><output class="num" aria-label="Kwota">1 234,5</output><button aria-label="Waluta: złoty, zmień">zł ▾</button></div>
+          <p>text-display, do prawej na web, do środka na mobile; formatowanie tysięcy na żywo; klawiatura numeryczna z przecinkiem.</p>
+        </article>
+      </div>
+
+      <div class="grid g2">
+        <article class="comp">
+          <header><b>K-04</b><h4>Karta i karta hero</h4></header>
+          <div class="states">
+            <div class="hero">
+              <p class="overline">Zostało do wydania w grudniu</p>
+              <div class="amount">2 184,20 zł</div>
+              <div style="font:var(--text-body-strong)">to ok. 168 zł dziennie przez 13 dni</div>
+              <div class="progress" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Wykorzystano 62% budżetu"><i style="width:62%"></i></div>
+              <div class="meta"><span>wydano 3 565,80 zł</span><span>62%</span></div>
+            </div>
+            <div class="k-card">
+              <div class="head"><p class="overline">Przychody</p><button>Szczegóły</button></div>
+              <div class="val num inc">▲ +7 400,00 zł</div>
+            </div>
+          </div>
+        </article>
+        <article class="comp">
+          <header><b>K-05</b><h4>Chip</h4></header>
+          <div class="states">
+            <div class="state"><span>niewybrany</span><button class="chip" aria-pressed="false" data-toggle>🛒 Jedzenie</button></div>
+            <div class="state"><span>wybrany</span><button class="chip" aria-pressed="true" data-toggle>🚌 Transport</button></div>
+            <div class="state"><span>filtr</span><span class="chip" style="background:var(--color-primary-soft);border-color:var(--color-primary)">Grudzień 2026 <button class="x" aria-label="Usuń filtr Grudzień 2026">×</button></span></div>
+          </div>
+          <p>Wysokość 32, cel dotyku 48 przez margines. Wybrany: tło primary-soft, ✓.</p>
+        </article>
+      </div>
+
+      <article class="comp">
+        <header><b>K-06</b><h4>Nawigacja: tab bar (mobile) i sidebar (web)</h4></header>
+        <div class="states" style="align-items:flex-start">
+          <nav class="tabbar" aria-label="Główna">
+            <button aria-current="page"><span>🏠</span>Pulpit</button>
+            <button><span>📋</span>Historia</button>
+            <button><span>🎯</span>Budżety</button>
+            <button><span>👤</span>Więcej</button>
+          </nav>
+          <nav class="sidebar" aria-label="Główna (web)">
+            <a href="#komponenty" aria-current="page">🏠 Pulpit</a>
+            <a href="#komponenty">📋 Transakcje</a>
+            <a href="#komponenty">🎯 Budżety i cele</a>
+            <a href="#komponenty">📊 Statystyki</a>
+          </nav>
+        </div>
+      </article>
+
+      <div class="grid g2">
+        <article class="comp">
+          <header><b>K-07</b><h4>Wiersz transakcji</h4></header>
+          <div style="border-radius:12px;overflow:hidden;border:1px solid var(--color-divider);display:inline-block">
+            <div class="tx fresh" id="fresh-row"><span class="cat-ico" style="background:color-mix(in srgb, var(--cat-1) 15%, transparent)">🛒</span>
+              <div class="txt"><b>Biedronka</b><span>Jedzenie · mBank · 🧾</span></div><span class="amt exp">▼ -56,14 zł</span></div>
+            <div class="tx"><span class="cat-ico" style="background:color-mix(in srgb, var(--cat-8) 15%, transparent)">💼</span>
+              <div class="txt"><b>Wypłata</b><span>Pensja · mBank</span></div><span class="amt inc">▲ +7 400,00 zł</span></div>
+            <div class="tx"><span class="cat-ico" style="background:color-mix(in srgb, var(--cat-6) 15%, transparent)">🚌</span>
+              <div class="txt"><b>Bilet miesięczny</b><span>Transport · Gotówka</span></div><span class="amt exp">▼ -110,00 zł</span></div>
+          </div>
+          <p>64 px, separator od 72 px. Nowy wiersz przez 1 s ma tło primary-soft. <button class="btn ghost" style="height:32px;padding:0 6px" id="replay-fresh">▶ powtórz</button></p>
+        </article>
+        <article class="comp">
+          <header><b>K-08</b><h4>Pasek budżetu (trzy progi)</h4></header>
+          <div class="budget"><div class="row1"><span>🛒 Jedzenie</span><span class="inc">62% ✓</span></div>
+            <div class="bar"><i style="width:62%;background:var(--color-income)"></i></div>
+            <div class="row2 num">615 / 1 000 zł · zostało 385 zł</div></div>
+          <div class="budget"><div class="row1"><span>🎬 Rozrywka</span><span class="warn">88% !</span></div>
+            <div class="bar"><i style="width:88%;background:var(--color-warning)"></i></div>
+            <div class="row2 num">264 / 300 zł · zostało 36 zł</div></div>
+          <div class="budget"><div class="row1"><span>🍕 Na mieście</span><span class="exp">105% ✗</span></div>
+            <div class="bar"><i style="width:100%;background:var(--color-expense)"></i></div>
+            <div class="row2 num">315,61 / 300 zł · ponad limit o 15,61 zł</div></div>
+          <p>Próg „blisko limitu” konfigurowalny (domyślnie 80%). Animacja szerokości 320 ms.</p>
+        </article>
+      </div>
+
+      <div class="grid g3">
+        <article class="comp">
+          <header><b>K-09</b><h4>Przełącznik segmentowy</h4></header>
+          <div class="segment" role="group" aria-label="Typ transakcji" id="seg-type">
+            <button class="e" aria-pressed="true">▼ Wydatek</button><button class="i" aria-pressed="false">▲ Przychód</button>
+          </div>
+          <p>Aktywny segment w kolorze typu. Kliknij, aby przełączyć.</p>
+        </article>
+        <article class="comp">
+          <header><b>K-10</b><h4>Karta celu</h4></header>
+          <div class="goal"><div class="ring" style="--p:40" role="img" aria-label="40 procent celu"><span>40%</span></div>
+            <div><b>🏖 Wakacje 2027</b><div class="small num">2 400 / 6 000 zł</div><div class="small info">✓ zgodnie z planem · do 30.06.2027</div></div></div>
+        </article>
+        <article class="comp">
+          <header><b>K-11</b><h4>Karta konta</h4></header>
+          <div class="acct"><span class="logo" style="background:#C8102E">m</span>
+            <div style="flex:1"><div class="small">mBank, konto osobiste <span class="tag">🔒 Prywatne</span></div><div class="bal">8 912,40 zł</div><div class="caption muted">zsynchronizowano 5 min temu</div></div></div>
+        </article>
+      </div>
+
+      <div class="grid g2">
+        <article class="comp">
+          <header><b>K-12</b><h4>Arkusz (bottom sheet)</h4></header>
+          <div class="scrim-box"><div class="sheet"><div class="grip"></div>
+            <div style="font:var(--text-h2);margin-bottom:12px">Nowy wydatek</div>
+            <div class="small muted" style="margin-bottom:16px">Na web: dialog 480 px wyśrodkowany.</div>
+            <button class="btn primary" style="width:100%">Zapisz wydatek</button></div></div>
+        </article>
+        <article class="comp">
+          <header><b>K-13</b> <h4>Snackbar</h4> <b>K-14</b> <h4>Pasek stanu</h4></header>
+          <div class="states" style="flex-direction:column;align-items:flex-start">
+            <div class="snackbar" role="status"><span>Usunięto „Biedronka” (-56,14 zł)</span><button>Cofnij</button></div>
+            <div class="statusbar-k" style="background:var(--color-surface-2)">☁ Jesteś offline. Zmiany wyślemy po połączeniu.</div>
+            <div class="statusbar-k" style="background:var(--color-warning-soft);color:var(--color-warning)">! Nie udało się połączyć z bankiem. Spróbujemy za 15 min.</div>
+            <div class="statusbar-k" style="background:var(--color-income-soft);color:var(--color-income)">✓ Zsynchronizowano 12 transakcji</div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid g2">
+        <article class="comp">
+          <header><b>K-15</b><h4>Dialog potwierdzenia</h4></header>
+          <div class="dialog" role="dialog" aria-labelledby="dlg-t">
+            <h5 id="dlg-t">Usunąć transakcję?</h5>
+            <p>„Biedronka”, -56,14 zł z 18.12.2026. Możesz to cofnąć przez 10 s.</p>
+            <div class="acts"><button class="btn secondary is-focus">Anuluj</button><button class="btn danger filled">Usuń</button></div>
+          </div>
+          <p>Przy akcjach nieodwracalnych domyślny fokus na „Anuluj”.</p>
+        </article>
+        <article class="comp">
+          <header><b>K-16</b><h4>Stan pusty</h4> <b>K-17</b><h4>Skeleton</h4></header>
+          <div class="states" style="align-items:flex-start">
+            <div class="empty">
+              <svg width="120" height="90" viewBox="0 0 120 90" aria-hidden="true">
+                <ellipse cx="60" cy="55" rx="42" ry="30" fill="var(--color-pig)"/>
+                <circle cx="88" cy="52" r="10" fill="#F28DA6"/><circle cx="85" cy="51" r="2" fill="#1E2230"/><circle cx="91" cy="51" r="2" fill="#1E2230"/>
+                <circle cx="72" cy="40" r="3" fill="#1E2230"/>
+                <rect x="34" y="78" width="10" height="10" rx="3" fill="var(--color-pig)"/><rect x="70" y="78" width="10" height="10" rx="3" fill="var(--color-pig)"/>
+                <rect x="50" y="22" width="18" height="4" rx="2" fill="#1E2230" opacity=".5"/>
+                <circle cx="59" cy="10" r="9" fill="var(--color-primary)"/>
+              </svg>
+              <h5>Brak transakcji w grudniu</h5>
+              <p>Dodaj pierwszy wydatek albo połącz bank, a resztę zrobimy za Ciebie.</p>
+              <button class="btn primary">+ Dodaj wydatek</button>
+            </div>
+            <div class="skel" aria-hidden="true"><i style="width:60%"></i><i></i><i style="width:80%"></i><i style="width:45%"></i></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid g2">
+        <article class="comp">
+          <header><b>K-18</b><h4>Przełącznik i checkbox</h4></header>
+          <div class="switch-row"><label for="sw1">Ogranicz animacje</label><button class="switch" id="sw1" role="switch" aria-checked="false"></button></div>
+          <div class="switch-row" style="margin-top:12px"><label for="sw2">Przypomnienia o rachunkach</label><button class="switch" id="sw2" role="switch" aria-checked="true"></button></div>
+          <p>52 × 32, włączony w kolorze primary. Etykieta po lewej i klikalna.</p>
+        </article>
+        <article class="comp">
+          <header><b>K-19</b><h4>FAB</h4></header>
+          <div class="states"><div class="state"><span>zwinięty</span><button class="fab" aria-label="Dodaj transakcję">+</button></div>
+            <div class="state"><span>rozwinięty</span><button class="fab ext"><span>+</span> Dodaj</button></div></div>
+          <p>56 × 56, promień 16, shadow-2, 16 px od krawędzi nad tab barem. Przy przewijaniu zwija się, nie znika.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================= RUCH -->
+  <section id="ruch">
+    <h2>6.6 Ruch</h2>
+    <p class="lead">Animacja ma znaczenie, nie zdobi. Krzywa standardowa <code>cubic-bezier(.2,0,0,1)</code>, wejścia <code>ease-emphasized</code>. Przy <code>prefers-reduced-motion</code> czasy spadają do 0.</p>
+    <div class="card">
+      <div class="grid" style="gap:14px" id="motion"></div>
+      <button class="btn secondary" style="margin-top:16px" id="play">▶ Odtwórz</button>
+    </div>
+  </section>
+
+  <!-- ======================================================================== TON -->
+  <section id="ton">
+    <h2>6.7 Ton komunikatów</h2>
+    <div class="card">
+      <table class="plain do-dont">
+        <thead><tr><th>Zasada</th><th>✓ Tak</th><th>✗ Nie</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--color-text)">Co się stało i co dalej</td><td>„Nie udało się połączyć z bankiem. Twoje dane są bezpieczne. Spróbujemy ponownie za 15 min.”</td><td>„Błąd 503”</td></tr>
+          <tr><td style="color:var(--color-text)">Konkretnie, liczbami</td><td>„Zostało 180 zł na 9 dni”</td><td>„Uważaj na wydatki!”</td></tr>
+          <tr><td style="color:var(--color-text)">Bez oceniania</td><td>„Przekroczono budżet Rozrywka o 40 zł”</td><td>„Znowu przesadziłeś z rozrywką”</td></tr>
+          <tr><td style="color:var(--color-text)">Czasownik w przycisku</td><td>„Zapisz wydatek”, „Połącz bank”</td><td>„OK”, „Dalej”</td></tr>
+          <tr><td style="color:var(--color-text)">Liczba mnoga poprawnie</td><td>„1 transakcja · 3 transakcje · 5 transakcji”</td><td>„5 transakcja(e)”</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const base = [
+    ["--color-bg", "tło aplikacji", null], ["--color-surface", "karty, pola", null],
+    ["--color-surface-2", "sekcje, wiersze naprzemienne", null], ["--color-text", "tekst główny", "text"],
+    ["--color-text-muted", "tekst pomocniczy", "text"], ["--color-border", "obrys pól", "ui"],
+    ["--color-divider", "separatory (dekoracyjne)", null], ["--color-primary", "przyciski główne, FAB", null],
+    ["--color-on-primary", "tekst na primary", "on"], ["--color-primary-text", "primary jako tekst, linki", "text"],
+    ["--color-primary-soft", "zaznaczenia, chipy", null], ["--color-focus", "pierścień fokusu", "ui"],
+  ];
+  const sem = [
+    ["--color-income", "▲ przychód, ✓ w normie", "text", "▲"], ["--color-expense", "▼ wydatek, ✗ błąd", "text", "▼"],
+    ["--color-warning", "! blisko limitu", "text", "!"], ["--color-info", "i informacja, cele", "text", "i"],
+    ["--color-income-soft", "tło: przychód", null], ["--color-expense-soft", "tło: wydatek", null],
+    ["--color-warning-soft", "tło: ostrzeżenie", null], ["--color-info-soft", "tło: informacja", null],
+  ];
+
+  const val = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const lum = (hex) => {
+    const h = hex.replace("#", "");
+    const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const fmt = (r) => r.toFixed(1).replace(".", ",") + ":1";
+
+  function swatches(list, id) {
+    const box = document.getElementById(id);
+    box.innerHTML = "";
+    for (const [name, use, kind, sign] of list) {
+      const v = val(name);
+      let badge = "";
+      if (kind) {
+        const against = kind === "on" ? val("--color-primary") : val("--color-surface");
+        const r = ratio(v, against), need = kind === "ui" ? 3 : 4.5;
+        badge = `<span class="ratio ${r >= need ? "ok" : "bad"}">${fmt(r)} (min. ${String(need).replace(".", ",")})</span>`;
+      }
+      const fg = lum(v) > 0.4 ? "#1E2230" : "#FFFFFF";
+      box.insertAdjacentHTML("beforeend",
+        `<div class="swatch"><div class="chip-color" style="background:${v};color:${fg}">${sign || ""}</div>
+         <div class="meta"><code>${name}</code><br><code>${v.toUpperCase()}</code><br><span class="muted">${use}</span><br>${badge}</div></div>`);
+    }
+  }
+  function cats() {
+    const box = document.getElementById("sw-cats");
+    const names = ["żółty", "pomarańcz.", "różowy", "fioletowy", "indygo", "niebieski", "turkus", "zielony"];
+    box.innerHTML = names.map((n, i) => `<div><i style="background:var(--cat-${i + 1})"></i>--cat-${i + 1}<br><span class="muted">${n}</span></div>`).join("");
+  }
+  function spaces() {
+    const box = document.getElementById("spaces");
+    for (const n of [1, 2, 3, 4, 5, 6, 8, 10, 12]) {
+      box.insertAdjacentHTML("beforeend", `<div class="space-row"><code>--space-${n}</code><i style="width:var(--space-${n})"></i>${val("--space-" + n)}</div>`);
+    }
+  }
+  function motion() {
+    const box = document.getElementById("motion");
+    const rows = [["--dur-fast", "reakcja na dotyk", "--ease-standard"], ["--dur-base", "zmiana stanu", "--ease-standard"],
+      ["--dur-slow", "wejście arkuszy i ekranów", "--ease-emphasized"], ["--dur-count", "licznik kwot", "--ease-standard"]];
+    box.innerHTML = rows.map(([d, u, e]) =>
+      `<div class="motion-demo"><code style="width:220px">${d} · ${val(d) || "0ms"}<br><span class="muted">${u}</span></code>
+       <div class="track"><span class="dot" style="transition:left var(${d}) var(${e})"></span></div></div>`).join("");
+  }
+  function render() { swatches(base, "sw-base"); swatches(sem, "sw-sem"); }
+
+  document.querySelectorAll("[data-set-theme]").forEach((b) => b.addEventListener("click", () => {
+    root.dataset.theme = b.dataset.setTheme;
+    document.querySelectorAll("[data-set-theme]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  document.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () =>
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"))));
+  document.querySelectorAll(".switch").forEach((b) => b.addEventListener("click", () =>
+    b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true"))));
+  document.querySelectorAll("label[for^=sw]").forEach((l) => l.addEventListener("click", () => document.getElementById(l.htmlFor).click()));
+  const seg = document.getElementById("seg-type");
+  seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () =>
+    seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)))));
+  document.getElementById("replay-fresh").addEventListener("click", () => {
+    const r = document.getElementById("fresh-row"); r.classList.remove("fresh"); void r.offsetWidth; r.classList.add("fresh");
+  });
+  document.getElementById("play").addEventListener("click", () =>
+    document.querySelectorAll(".track").forEach((t) => t.classList.toggle("go")));
+
+  root.dataset.theme = "light";
+  render(); cats(); spaces(); motion();
+})();
+</script>
+</body>
+</html>

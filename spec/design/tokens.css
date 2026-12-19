@@ -1,0 +1,121 @@
+/* ==========================================================================
+   Skarbonka Plus: tokeny projektowe (design tokens)
+   Jedno źródło prawdy dla kolorów, typografii, odstępów, promieni, cieni i ruchu.
+   Implementacja: iOS/Android/Web generują z tego pliku swoje zasoby
+   (np. Style Dictionary). Opis i zasady użycia: ../06-style-guide.md
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  /* --- kolory bazowe (jasny motyw, domyślny na mobile) ------------------- */
+  --color-bg: #F6F7FB;            /* tło aplikacji */
+  --color-surface: #FFFFFF;       /* karty, arkusze, pola */
+  --color-surface-2: #EEF0F6;     /* tło sekcji, wiersze naprzemienne */
+  --color-border: #8A91A5;        /* obrys pól formularza (3,15:1) */
+  --color-divider: #E3E6EE;       /* linie dekoracyjne, separatory */
+  --color-text: #1E2230;          /* tekst główny (15,8:1) */
+  --color-text-muted: #5C6378;    /* tekst pomocniczy (6,0:1) */
+
+  /* --- marka --------------------------------------------------------------- */
+  --color-primary: #F9A826;       /* bursztyn Skarbonki: tła przycisków, akcenty */
+  --color-on-primary: #1E2230;    /* tekst na primary (8,0:1) */
+  --color-primary-text: #9A5300;  /* primary jako kolor TEKSTU/linków (5,8:1) */
+  --color-primary-soft: #FFF1D9;  /* tło zaznaczeń, chipów */
+  --color-pig: #F7A1B6;           /* róż świnki: wyłącznie ilustracje i logo */
+
+  /* --- znaczenia (zawsze z ikoną lub znakiem, nigdy sam kolor) ------------ */
+  --color-income: #1E7F3E;        /* ▲ przychód (5,1:1) */
+  --color-income-soft: #E3F5E8;
+  --color-expense: #C62839;       /* ▼ wydatek, błąd (5,6:1) */
+  --color-expense-soft: #FCE6E9;
+  --color-warning: #8F5600;       /* ! blisko limitu (6,0:1) */
+  --color-warning-soft: #FFF0D6;
+  --color-info: #00727D;          /* i informacja, cele (5,7:1) */
+  --color-info-soft: #DDF3F5;
+  --color-focus: #2563EB;         /* pierścień fokusu klawiatury */
+
+  /* --- kategorie (wykresy, ikony kategorii) -------------------------------- */
+  --cat-1: #F2B705; --cat-2: #FF8C42; --cat-3: #E8508A; --cat-4: #B84FD0;
+  --cat-5: #7B6CF6; --cat-6: #4D8EF7; --cat-7: #2BB3C0; --cat-8: #3EC27A;
+
+  --shadow-1: 0 1px 2px rgba(20, 24, 40, .06), 0 1px 3px rgba(20, 24, 40, .08);
+  --shadow-2: 0 4px 12px rgba(20, 24, 40, .10);
+  --shadow-3: 0 12px 32px rgba(20, 24, 40, .18);
+  --scrim: rgba(15, 18, 30, .45);
+}
+
+[data-theme="dark"] {
+  --color-bg: #13151D;
+  --color-surface: #1B1E29;
+  --color-surface-2: #262A3A;
+  --color-border: #6B7290;        /* 3,5:1 */
+  --color-divider: #2E3346;
+  --color-text: #E8E6E3;          /* 13,3:1 */
+  --color-text-muted: #9AA0B4;    /* 6,4:1 */
+  --color-primary: #F9A826;
+  --color-on-primary: #13151D;    /* 9,3:1 */
+  --color-primary-text: #F9A826;  /* 8,4:1 */
+  --color-primary-soft: #3A2E17;
+  --color-income: #5FD068;        /* 8,5:1 */
+  --color-income-soft: #1D3324;
+  --color-expense: #FF6B7D;       /* 6,1:1 */
+  --color-expense-soft: #3A1E25;
+  --color-warning: #FFB020;
+  --color-warning-soft: #3A2C12;
+  --color-info: #4DD0E1;
+  --color-info-soft: #14333A;
+  --color-focus: #8AB4FF;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 4px 12px rgba(0, 0, 0, .45);
+  --shadow-3: 0 12px 32px rgba(0, 0, 0, .6);
+  --scrim: rgba(0, 0, 0, .6);
+}
+
+:root {
+  /* --- typografia: Inter (UI), JetBrains Mono (kwoty w tabelach) ----------- */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --font-num: "tnum" 1, "lnum" 1;           /* cyfry tabelaryczne w kwotach */
+
+  --text-display: 700 40px/48px var(--font-sans);   /* saldo na pulpicie */
+  --text-h1: 700 28px/36px var(--font-sans);        /* tytuł ekranu */
+  --text-h2: 600 20px/28px var(--font-sans);        /* tytuł karty */
+  --text-h3: 600 16px/24px var(--font-sans);        /* nagłówek sekcji */
+  --text-body: 400 16px/24px var(--font-sans);      /* tekst podstawowy */
+  --text-body-strong: 600 16px/24px var(--font-sans);
+  --text-small: 400 14px/20px var(--font-sans);     /* opisy, pomocnicze */
+  --text-caption: 500 12px/16px var(--font-sans);   /* etykiety, osie wykresów */
+  --text-overline: 700 11px/16px var(--font-sans);  /* NAGŁÓWKI KART, odstęp liter .08em */
+
+  /* --- odstępy: siatka 4 px ----------------------------------------------- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+
+  /* --- promienie ------------------------------------------------------------ */
+  --radius-xs: 6px;   /* chipy, tagi */
+  --radius-sm: 10px;  /* pola, przyciski */
+  --radius-md: 16px;  /* karty */
+  --radius-lg: 24px;  /* arkusze (bottom sheet), modale */
+  --radius-full: 999px;
+
+  /* --- rozmiary -------------------------------------------------------------- */
+  --tap-min: 48px;            /* minimalny cel dotyku (WCAG 2.5.5 / Material) */
+  --control-h: 48px;          /* wysokość pól i przycisków */
+  --icon-sm: 16px; --icon-md: 24px; --icon-lg: 32px;
+  --tabbar-h: 64px;
+  --appbar-h: 56px;
+  --sidebar-w: 248px;         /* web, szerokość >= 1024 px */
+  --content-max: 1200px;
+
+  /* --- ruch ------------------------------------------------------------------ */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(.3, 0, 0, 1.2);
+  --dur-fast: 120ms;   /* hover, naciśnięcie */
+  --dur-base: 200ms;   /* zmiana stanu, przełączniki */
+  --dur-slow: 320ms;   /* wejście arkuszy, przejścia ekranów */
+  --dur-count: 600ms;  /* animowany licznik kwot */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --dur-count: 0ms; }
+}

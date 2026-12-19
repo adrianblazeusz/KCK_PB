@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skarbonka Plus: prototyp hi-fi</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: var(--text-body); color: var(--color-text); background: #D9DCE6; }
+body[data-theme="dark"] { background: #0B0C11; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------------------------------------------------------- narzędzia prototypu */
+.tools { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: #1E2230; color: #fff; flex-wrap: wrap; }
+.tools h1 { font: var(--text-h3); margin: 0 12px 0 0; }
+.tools .seg { display: inline-flex; background: #343A50; border-radius: 10px; padding: 3px; }
+.tools .seg button { border: 0; background: none; color: #fff; padding: 6px 12px; border-radius: 8px; font: var(--text-small); }
+.tools .seg button[aria-pressed="true"] { background: var(--color-primary); color: #1E2230; font-weight: 600; }
+.tools .hint { margin-left: auto; font: var(--text-small); color: #B9BED0; }
+.layout { display: grid; grid-template-columns: 240px 1fr 300px; gap: 24px; padding: 24px; align-items: start; }
+.screen-list { background: #fff; border-radius: 16px; padding: 12px; position: sticky; top: 16px; }
+body[data-theme="dark"] .screen-list, body[data-theme="dark"] .notes { background: #1B1E29; }
+.screen-list h2, .notes h2 { font: var(--text-overline); letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted); margin: 8px 8px 8px; }
+.screen-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 8px; font: var(--text-small); }
+.screen-list button:hover { background: var(--color-surface-2); }
+.screen-list button[aria-current="true"] { background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+.notes { background: #fff; border-radius: 16px; padding: 16px 20px; position: sticky; top: 16px; font: var(--text-small); }
+.notes h3 { font: var(--text-h3); margin: 4px 0 8px; }
+.notes .ids { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.notes .ids span { background: var(--color-primary-soft); color: var(--color-primary-text); border-radius: 6px; padding: 2px 8px; font-weight: 600; }
+.stage { display: flex; justify-content: center; }
+
+/* ---------------------------------------------------------------- telefon */
+.phone { width: 390px; height: 844px; border-radius: 48px; background: #0D0F14; padding: 12px; box-shadow: var(--shadow-3); position: relative; flex: none; }
+.viewport { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: clip; background: var(--color-bg); }
+.statusbar { position: absolute; top: 0; left: 0; right: 0; height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 28px; font: 600 15px/1 var(--font-sans); z-index: 5; pointer-events: none; }
+.statusbar.light-text { color: #fff; }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; padding-top: 44px; background: var(--color-bg); }
+.screen.active { display: flex; }
+.appbar { height: var(--appbar-h); display: flex; align-items: center; gap: 4px; padding: 0 8px 0 16px; flex: none; }
+.appbar h2 { font: var(--text-h2); margin: 0; flex: 1; }
+.appbar .title-lg { font: var(--text-h1); }
+.icon-btn { width: 48px; height: 48px; border: 0; background: none; border-radius: 24px; font-size: 22px; display: inline-grid; place-items: center; position: relative; }
+.icon-btn:hover { background: var(--color-surface-2); }
+.badge { position: absolute; top: 9px; right: 9px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--color-expense); color: #fff; font: 700 10px/16px var(--font-sans); padding: 0 4px; }
+.content { flex: 1; overflow-y: auto; padding: 4px 16px 104px; scrollbar-width: none; }
+.content.no-tabs { padding-bottom: 24px; }
+
+/* ---------------------------------------------------------------- komponenty */
+.card { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: 16px; margin-bottom: 12px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.overline { font: var(--text-overline); letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-muted); margin: 0; }
+.link { border: 0; background: none; color: var(--color-primary-text); font: var(--text-small); font-weight: 600; padding: 12px 0; }
+.muted { color: var(--color-text-muted); }
+.small { font: var(--text-small); }
+.caption { font: var(--text-caption); }
+.num { font-feature-settings: var(--font-num); white-space: nowrap; }
+.inc { color: var(--color-income); }
+.exp { color: var(--color-expense); }
+.warn { color: var(--color-warning); }
+.info { color: var(--color-info); }
+.hero { background: var(--color-primary); color: var(--color-on-primary); border-radius: var(--radius-md); padding: 18px 18px 16px; margin-bottom: 12px; box-shadow: var(--shadow-2); }
+.hero .overline { color: inherit; opacity: .8; }
+.hero .amount { font: var(--text-display); margin: 6px 0 2px; transition: opacity var(--dur-base); }
+.hero .sub { font: var(--text-body-strong); }
+.progress { height: 8px; border-radius: 4px; background: rgba(30, 34, 48, .18); margin-top: 14px; overflow: hidden; }
+.progress > i { display: block; height: 100%; border-radius: 4px; background: var(--color-on-primary); transition: width var(--dur-slow) var(--ease-standard); }
+.hero .meta { display: flex; justify-content: space-between; font: var(--text-caption); margin-top: 6px; opacity: .85; }
+.btn { height: var(--control-h); border-radius: var(--radius-sm); border: 0; padding: 0 20px; font: var(--text-body-strong); display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform var(--dur-fast), filter var(--dur-fast); }
+.btn:active { transform: scale(.98); }
+.btn, .web .period, .web .top .small, .web td { white-space: nowrap; }
+.web td:nth-child(3) { white-space: normal; }
+.btn.primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn.secondary { background: var(--color-surface-2); color: var(--color-text); }
+.btn.ghost { background: none; color: var(--color-primary-text); }
+.btn.danger { background: none; color: var(--color-expense); box-shadow: inset 0 0 0 1.5px var(--color-expense); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.outline { background: var(--color-surface); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-border); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+.chip { flex: none; height: 36px; border-radius: var(--radius-xs); border: 1px solid var(--color-border); background: var(--color-surface); padding: 0 12px; font: var(--text-small); display: inline-flex; align-items: center; gap: 6px; }
+.chip[aria-pressed="true"] { background: var(--color-primary-soft); border-color: var(--color-primary); color: var(--color-text); font-weight: 600; }
+.chip[aria-pressed="true"]::before { content: "✓"; color: var(--color-primary-text); }
+.chip.filter::after { content: "×"; margin-left: 4px; color: var(--color-text-muted); }
+.accounts { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px; scrollbar-width: none; }
+.acc { flex: none; width: 168px; background: var(--color-surface); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-1); }
+.acc .logo { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font: 700 13px/1 var(--font-sans); color: #fff; margin-bottom: 10px; }
+.acc .bal { font: var(--text-h2); margin-top: 2px; }
+.attention { list-style: none; margin: 0; padding: 0; }
+.attention li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--color-divider); }
+.attention li:first-child { border-top: 0; }
+.attention .sym { width: 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; font-weight: 800; flex: none; }
+.sym.exp { background: var(--color-expense-soft); }
+.sym.warn { background: var(--color-warning-soft); }
+.sym.info { background: var(--color-info-soft); }
+.attention .txt { flex: 1; font: var(--text-small); }
+.attention .txt b { display: block; font: var(--text-body-strong); color: var(--color-text); }
+.tx-list { list-style: none; margin: 0; padding: 0; }
+.tx { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; border-top: 1px solid var(--color-divider); }
+.tx:first-child { border-top: 0; }
+.tx.fresh { animation: fresh 1.4s var(--ease-standard); }
+@keyframes fresh { 0% { background: var(--color-primary-soft); transform: translateY(-6px); opacity: 0; } 20% { opacity: 1; transform: none; } 100% { background: transparent; } }
+.cat-ico { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; font-size: 19px; flex: none; }
+.tx .mid { flex: 1; min-width: 0; }
+.tx .mid b { display: block; font: var(--text-body-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx .mid span { font: var(--text-small); color: var(--color-text-muted); }
+.tx .amt { font: var(--text-body-strong); text-align: right; }
+.day-head { display: flex; justify-content: space-between; font: var(--text-caption); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: .04em; padding: 14px 0 4px; }
+.bar { margin: 4px 0 2px; height: 8px; border-radius: 4px; background: var(--color-surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 4px; transition: width var(--dur-slow) var(--ease-standard), background var(--dur-base); }
+.budget { padding: 12px 0; border-top: 1px solid var(--color-divider); cursor: pointer; }
+.budget:first-child { border-top: 0; }
+.budget .top { display: flex; align-items: center; gap: 10px; }
+.budget .top b { flex: 1; font: var(--text-body-strong); }
+.budget .st { font: var(--text-small); font-weight: 700; white-space: nowrap; }
+.budget .det { font: var(--text-small); color: var(--color-text-muted); margin-left: 50px; font-feature-settings: var(--font-num); }
+.tx .mid span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.budget .bar { margin-left: 50px; }
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; padding-bottom: 20px; background: var(--color-surface); border-top: 1px solid var(--color-divider); display: flex; z-index: 6; }
+.tabbar button { flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: var(--text-caption); color: var(--color-text-muted); position: relative; }
+.tabbar button .i { font-size: 20px; line-height: 24px; }
+.tabbar button[aria-current="true"] { color: var(--color-primary-text); font-weight: 700; }
+.tabbar button[aria-current="true"]::before { content: ""; position: absolute; top: 0; width: 32px; height: 4px; border-radius: 0 0 4px 4px; background: var(--color-primary); }
+.fab { position: absolute; right: 16px; bottom: 100px; width: 56px; height: 56px; border-radius: 16px; border: 0; background: var(--color-primary); color: var(--color-on-primary); font: 400 30px/1 var(--font-sans); box-shadow: var(--shadow-2); z-index: 7; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity var(--dur-slow); z-index: 20; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 8px 16px 28px; transform: translateY(105%); transition: transform var(--dur-slow) var(--ease-emphasized); z-index: 21; box-shadow: var(--shadow-3); max-height: 92%; overflow-y: auto; }
+.sheet.on { transform: none; }
+.grab { width: 32px; height: 4px; border-radius: 2px; background: var(--color-border); margin: 4px auto 12px; }
+.segmented { display: flex; background: var(--color-surface-2); border-radius: 12px; padding: 4px; gap: 4px; }
+.segmented button { flex: 1; height: 40px; border: 0; border-radius: 9px; background: none; font: var(--text-body-strong); color: var(--color-text-muted); }
+.segmented button[aria-pressed="true"].e { background: var(--color-expense-soft); color: var(--color-expense); }
+.segmented button[aria-pressed="true"].i { background: var(--color-income-soft); color: var(--color-income); }
+.segmented button[aria-pressed="true"].t { background: var(--color-surface); color: var(--color-text); }
+.amount-field { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 18px 0 6px; }
+.amount-field input { width: 220px; border: 0; background: none; text-align: right; font: var(--text-display); font-feature-settings: var(--font-num); outline: none; caret-color: var(--color-primary); }
+.amount-field .cur { border: 1px solid var(--color-border); border-radius: 8px; background: none; padding: 6px 10px; font: var(--text-h3); }
+.field-err { text-align: center; font: var(--text-small); color: var(--color-expense); min-height: 20px; }
+.label { font: var(--text-caption); color: var(--color-text-muted); margin: 12px 0 6px; display: block; }
+.input { width: 100%; height: var(--control-h); border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); padding: 0 14px; font: var(--text-body); }
+.input:focus { border: 2px solid var(--color-primary); padding: 0 13px; outline: none; }
+.input.bad { border: 2px solid var(--color-expense); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.preview { background: var(--color-surface-2); border-radius: var(--radius-sm); padding: 10px 14px; font: var(--text-small); margin: 14px 0; }
+.snackbar { position: absolute; left: 12px; right: 12px; bottom: 100px; background: var(--color-text); color: var(--color-surface); border-radius: 12px; padding: 12px 8px 12px 16px; display: flex; align-items: center; gap: 8px; font: var(--text-small); transform: translateY(20px); opacity: 0; transition: all var(--dur-base); z-index: 30; pointer-events: none; }
+.snackbar.on { transform: none; opacity: 1; pointer-events: auto; }
+.snackbar span { flex: 1; }
+.snackbar button { border: 0; background: none; color: var(--color-primary); font: var(--text-body-strong); padding: 8px 10px; }
+body[data-theme="light"] .snackbar button { color: #F9A826; }
+.search { display: flex; align-items: center; gap: 8px; height: 48px; border-radius: 12px; background: var(--color-surface); border: 1px solid var(--color-border); padding: 0 14px; color: var(--color-text-muted); margin-bottom: 4px; }
+.summary-strip { font: var(--text-small); color: var(--color-text-muted); padding: 4px 0 2px; }
+.review { background: var(--color-warning-soft); border-radius: var(--radius-md); padding: 12px 14px; margin: 8px 0; display: flex; gap: 10px; align-items: center; font: var(--text-small); }
+.ring { --p: 40; --c: var(--color-info); width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--color-surface-2) 0); display: grid; place-items: center; flex: none; }
+.ring::after { content: attr(data-label); width: 48px; height: 48px; border-radius: 50%; background: var(--color-surface); display: grid; place-items: center; font: 700 13px/1 var(--font-sans); }
+.ring.big { width: 168px; height: 168px; }
+.ring.big::after { width: 136px; height: 136px; font: var(--text-h1); }
+.goal { display: flex; gap: 14px; align-items: center; }
+.goal .g { flex: 1; }
+.goal b { font: var(--text-body-strong); display: block; }
+.status { display: inline-flex; gap: 4px; align-items: center; font: var(--text-caption); font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
+.status.ok { background: var(--color-income-soft); color: var(--color-income); }
+.status.warn { background: var(--color-warning-soft); color: var(--color-warning); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font: var(--text-small); }
+.cal .h { font: var(--text-caption); color: var(--color-text-muted); padding: 4px 0; }
+.cal .d { height: 40px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.cal .d.today { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+.cal .d.o { color: var(--color-text-muted); opacity: .5; }
+.cal .d i { font-style: normal; font-size: 9px; line-height: 9px; }
+.chart { width: 100%; height: auto; display: block; }
+.list-item { display: flex; align-items: center; gap: 14px; min-height: 56px; border-top: 1px solid var(--color-divider); padding: 6px 0; }
+.list-item:first-child { border-top: 0; }
+.list-item .t { flex: 1; }
+.list-item .t b { display: block; font: var(--text-body-strong); }
+.list-item .t span { font: var(--text-small); color: var(--color-text-muted); }
+.switch { width: 52px; height: 32px; border-radius: 16px; background: var(--color-border); position: relative; border: 0; flex: none; }
+.switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left var(--dur-base); }
+.switch[aria-checked="true"] { background: var(--color-primary); }
+.switch[aria-checked="true"]::after { left: 24px; }
+.steps { display: flex; gap: 6px; margin: 4px 0 18px; }
+.steps span { flex: 1; text-align: center; font: var(--text-caption); color: var(--color-text-muted); padding-top: 8px; border-top: 4px solid var(--color-surface-2); }
+.steps span.on { border-color: var(--color-primary); color: var(--color-text); font-weight: 700; }
+.perm { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-divider); }
+.perm:first-of-type { border-top: 0; }
+.perm .ico { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; flex: none; font-size: 18px; }
+.perm b { display: block; }
+.camera { flex: 1; background: radial-gradient(circle at 50% 40%, #3b3f4d, #111 70%); position: relative; display: flex; align-items: center; justify-content: center; }
+.receipt { width: 200px; height: 330px; background: #F4F1EA; border-radius: 4px; transform: rotate(-3deg); box-shadow: 0 10px 30px rgba(0,0,0,.5); padding: 18px 16px; font: 11px/1.6 var(--font-mono); color: #333; }
+.frame { position: absolute; width: 228px; height: 360px; border: 3px solid var(--color-primary); border-radius: 12px; transform: rotate(-3deg); animation: pulse 1.6s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(249, 168, 38, .25); } }
+.cam-hint { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6); color: #fff; padding: 8px 14px; border-radius: 20px; font: var(--text-small); white-space: nowrap; }
+.cam-bar { height: 150px; background: #000; display: flex; align-items: center; justify-content: space-around; color: #fff; padding-bottom: 20px; }
+.cam-bar button { border: 0; background: none; color: #fff; font-size: 24px; width: 56px; height: 56px; }
+.shutter { width: 76px !important; height: 76px !important; border-radius: 50%; border: 4px solid #fff !important; background: var(--color-primary) !important; }
+.uncertain { background: var(--color-warning-soft); border-color: var(--color-warning); }
+.onb { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 28px 34px; }
+.dots { display: flex; gap: 8px; margin: 18px 0 26px; }
+.dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--color-border); }
+.dots i.on { width: 24px; background: var(--color-primary); }
+.offline { background: var(--color-surface-2); font: var(--text-caption); padding: 7px 16px; display: none; align-items: center; gap: 8px; }
+body.is-offline .offline { display: flex; }
+.provider { width: 100%; height: 48px; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-surface); font: var(--text-body-strong); margin-bottom: 10px; }
+.sep { display: flex; align-items: center; gap: 12px; color: var(--color-text-muted); font: var(--text-small); margin: 10px 0; }
+.sep::before, .sep::after { content: ""; flex: 1; height: 1px; background: var(--color-divider); }
+.member { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--color-divider); }
+.member:first-child { border-top: 0; }
+.avatar { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; font-weight: 700; color: #fff; flex: none; }
+.tag { font: var(--text-caption); font-weight: 700; background: var(--color-surface-2); border-radius: 6px; padding: 3px 8px; }
+.notif { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-divider); }
+.notif.unread b::after { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: var(--color-primary); margin-left: 6px; vertical-align: middle; }
+.compare { width: 100%; border-collapse: collapse; font: var(--text-small); }
+.compare td { padding: 8px 0; border-top: 1px solid var(--color-divider); }
+.compare td:last-child, .compare td:nth-child(2) { text-align: right; }
+
+/* -------------------------------------------------------------------- web */
+.web { width: 1280px; height: 800px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-3); background: var(--color-bg); display: grid; grid-template-columns: var(--sidebar-w) 1fr; flex: none; transform-origin: top center; }
+.web[hidden] { display: none; }
+.web aside { background: var(--color-surface); border-right: 1px solid var(--color-divider); padding: 20px 14px; display: flex; flex-direction: column; gap: 2px; }
+.web aside .brand { font: var(--text-h2); color: var(--color-primary-text); padding: 4px 10px 18px; }
+.web aside a { display: flex; gap: 12px; align-items: center; height: 44px; padding: 0 12px; border-radius: 10px; color: var(--color-text); text-decoration: none; font: var(--text-body); }
+.web aside a.on { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+.web aside .spacer { flex: 1; }
+.web main { padding: 22px 28px; overflow: hidden; }
+.web .top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.web .top h2 { font: var(--text-h1); margin: 0; }
+.web .period { margin-left: auto; display: flex; align-items: center; gap: 4px; font: var(--text-body-strong); }
+.web .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+.web .kbd { font: var(--text-caption); border: 1px solid var(--color-border); border-radius: 6px; padding: 2px 6px; color: var(--color-text-muted); }
+.web table { width: 100%; border-collapse: collapse; font: var(--text-small); }
+.web th { text-align: left; font: var(--text-overline); letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); padding: 6px 8px; }
+.web td { padding: 9px 8px; border-top: 1px solid var(--color-divider); }
+.web td.r, .web th.r { text-align: right; }
+
+body.single { background: transparent; }
+body.single .tools, body.single .screen-list, body.single .notes { display: none; }
+body.single .layout { display: block; padding: 0; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .screen-list, .notes { position: static; } }
+</style>
+</head>
+<body data-theme="light">
+
+<div class="tools" role="toolbar" aria-label="Opcje prototypu">
+  <h1>🐷 Skarbonka Plus · prototyp hi-fi</h1>
+  <span class="seg" aria-label="Motyw">
+    <button data-theme-set="light" aria-pressed="true">☀ Jasny</button>
+    <button data-theme-set="dark" aria-pressed="false">☾ Ciemny</button>
+  </span>
+  <span class="seg" aria-label="Platforma">
+    <button data-view="phone" aria-pressed="true">📱 Telefon</button>
+    <button data-view="web" aria-pressed="false">🖥 Web</button>
+  </span>
+  <span class="seg" aria-label="Sieć">
+    <button id="net" aria-pressed="false">Symuluj offline</button>
+  </span>
+  <span class="hint">Klikaj elementy jak w aplikacji. Wypróbuj „+” na pulpicie: dodanie wydatku odświeża tylko zmienione elementy.</span>
+</div>
+
+<div class="layout">
+  <nav class="screen-list" aria-label="Ekrany">
+    <h2>Ekrany</h2>
+    <div id="screen-buttons"></div>
+  </nav>
+
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="viewport" id="viewport">
+        <div class="statusbar" id="statusbar"><span>9:41</span><span>▂▄▆ 5G ▮▮▮</span></div>
+
+        <!-- ============================================================ S-01 -->
+        <section class="screen" id="s01" data-title="S-01 Powitanie" data-req="F-03" data-flow="FL-01"
+                 data-note="Karuzela 3 korzyści. Jeden przycisk główny, logowanie jako link. Ilustracja świnki z monetą (statyczna przy ograniczonym ruchu).">
+          <div class="onb">
+            <svg width="230" height="200" viewBox="0 0 230 200" role="img" aria-label="Świnka skarbonka, do której wpada moneta">
+              <circle cx="150" cy="38" r="18" fill="#F9A826"/><text x="150" y="45" text-anchor="middle" font-size="18" font-weight="800" fill="#7a4a00">zł</text>
+              <ellipse cx="112" cy="125" rx="80" ry="56" fill="#F7A1B6"/>
+              <ellipse cx="95" cy="105" rx="40" ry="20" fill="#FFC4D2" opacity=".7"/>
+              <rect x="92" y="72" width="40" height="7" rx="3.5" fill="#B4456A"/>
+              <ellipse cx="190" cy="126" rx="20" ry="18" fill="#FFB3C5" stroke="#E07C98" stroke-width="2"/>
+              <circle cx="185" cy="122" r="3" fill="#B4456A"/><circle cx="196" cy="130" r="3" fill="#B4456A"/>
+              <circle cx="160" cy="104" r="6" fill="#1E2230"/><circle cx="162" cy="102" r="2" fill="#fff"/>
+              <path d="M58 82 L70 64 L82 84 Z" fill="#F08FA8"/>
+              <rect x="62" y="166" width="22" height="20" rx="8" fill="#F08FA8"/><rect x="132" y="166" width="22" height="20" rx="8" fill="#F08FA8"/>
+            </svg>
+            <h2 style="font: var(--text-h1); margin: 18px 0 8px">Wydatki zapisują się same</h2>
+            <p class="muted" style="margin:0">Połącz bank albo zeskanuj paragon. Skarbonka przypisze kategorię i powie, ile możesz jeszcze wydać.</p>
+            <div class="dots" aria-label="Karta 1 z 3"><i class="on"></i><i></i><i></i></div>
+            <div style="flex:1"></div>
+            <button class="btn primary block" data-go="s02">Zaczynamy</button>
+            <button class="btn ghost block" data-go="s02">Mam już konto</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-02 -->
+        <section class="screen" id="s02" data-title="S-02 Rejestracja" data-req="F-01 F-02" data-flow="FL-01"
+                 data-note="Etykiety zawsze nad polem. Walidacja po opuszczeniu pola, błąd pod polem z ikoną ✗. Hasło sprawdzane z listą wycieków.">
+          <div class="appbar"><button class="icon-btn" data-go="s01" aria-label="Wstecz">‹</button><h2></h2></div>
+          <div class="content no-tabs">
+            <h2 style="font: var(--text-h1); margin: 4px 0 6px">Załóż konto</h2>
+            <p class="muted small" style="margin: 0 0 20px">Twoje dane są szyfrowane i przechowywane w UE.</p>
+            <button class="provider"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true" style="vertical-align:-2px"><path fill="currentColor" d="M13.2 9.6c0-2 1.6-2.9 1.7-3a3.6 3.6 0 0 0-2.9-1.6c-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7A3.9 3.9 0 0 0 3.1 7c-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.5 2s1.4-.7 2.6-.7 1.5.7 2.6.6 1.7-1 2.4-2a8 8 0 0 0 1-2.2 3.5 3.5 0 0 1-2-3.1ZM11.2 3.6A3.4 3.4 0 0 0 12 1a3.6 3.6 0 0 0-2.3 1.2 3.3 3.3 0 0 0-.8 2.4 3 3 0 0 0 2.3-1Z"/></svg> Kontynuuj z Apple</button>
+            <button class="provider"><b style="color:#4285F4">G</b> Kontynuuj z Google</button>
+            <div class="sep">lub e-mailem</div>
+            <label class="label" for="em">E-mail</label>
+            <input class="input" id="em" type="email" value="ola@example.com" autocomplete="email">
+            <label class="label" for="pw">Hasło</label>
+            <input class="input bad" id="pw" type="password" value="haslo123" aria-invalid="true" aria-describedby="pw-err">
+            <div id="pw-err" class="small exp" style="margin-top:6px">✗ Hasło musi mieć co najmniej 10 znaków</div>
+            <div class="bar" style="margin-top:10px"><i style="width:25%; background: var(--color-expense)"></i></div>
+            <div class="caption muted">Siła hasła: słabe</div>
+            <button class="btn primary block" style="margin-top:22px" data-go="s03">Załóż konto</button>
+            <p class="caption muted" style="text-align:center">Zakładając konto akceptujesz <u>regulamin</u> i <u>politykę prywatności</u>.</p>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-03 -->
+        <section class="screen" id="s03" data-tab="s03" data-title="S-03 Pulpit" data-req="F-13 F-14 F-22 F-25" data-flow="FL-02 FL-06"
+                 data-note="Odpowiedź na pytanie „ile mogę wydać” jest pierwsza. Po dodaniu wydatku (FAB) zmieniają się tylko: kwota w karcie, pasek okresu, jeden wiersz i jeden alert. Reszta ekranu nie jest przerysowywana.">
+          <div class="appbar">
+            <button class="icon-btn" aria-label="Poprzedni miesiąc">‹</button>
+            <h2 style="text-align:center">Grudzień 2026</h2>
+            <button class="icon-btn" aria-label="Następny miesiąc">›</button>
+            <button class="icon-btn" data-go="s18" aria-label="Powiadomienia, 3 nowe">🔔<span class="badge">3</span></button>
+          </div>
+          <div class="offline">☁ Offline · zmiany zostaną wysłane po połączeniu</div>
+          <div class="content">
+            <div class="hero" role="button" tabindex="0" aria-label="Bezpieczna kwota, pokaż wyliczenie">
+              <p class="overline">Możesz jeszcze wydać</p>
+              <div class="amount num" id="safe-amount">1 330,00 zł</div>
+              <div class="sub">ok. <span id="safe-daily">95 zł</span> dziennie do 31.12</div>
+              <div class="progress" aria-label="Wydano 70% planu"><i id="safe-bar" style="width:70%"></i></div>
+              <div class="meta"><span id="safe-spent">wydano 3 559 zł z 4 889 zł planu</span><span>14 dni do końca</span></div>
+            </div>
+            <div class="accounts" aria-label="Konta">
+              <div class="acc"><div class="logo" style="background:#D6001C">mB</div><div class="caption muted">Konto bankowe</div><div class="bal num">14 413,72 zł</div><div class="caption muted">🏦 2 min temu</div></div>
+              <div class="acc"><div class="logo" style="background:#3EC27A">💵</div><div class="caption muted">Gotówka</div><div class="bal num">1 336,24 zł</div><div class="caption muted">ręczne</div></div>
+              <div class="acc"><div class="logo" style="background:#4D8EF7">◎</div><div class="caption muted">Oszczędności</div><div class="bal num">2 400,00 zł</div><div class="caption muted">🔒 prywatne</div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><p class="overline">Wymaga uwagi</p></div>
+              <ul class="attention" id="attention">
+                <li><span class="sym exp exp">✗</span><div class="txt"><b>Rachunki: 105% limitu</b>ponad limit o 15,61 zł</div><button class="link" data-go="s09">Zobacz</button></li>
+                <li id="att-food"><span class="sym warn warn">!</span><div class="txt"><b>Zakupy: 102% limitu</b>ponad limit o 12,28 zł</div><button class="link" data-go="s09">Zobacz</button></li>
+                <li><span class="sym info info">▦</span><div class="txt"><b>Czynsz za 3 dni</b>1 800,00 zł · 01.01</div><button class="link" data-go="s13">Zapłać</button></li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><p class="overline">Wydatki dzień po dniu</p><button class="link" data-go="s14">Raporty</button></div>
+              <svg class="chart" viewBox="0 0 320 110" role="img" aria-label="Wykres wydatków dziennych z prognozą. Największy wydatek 1 grudnia, 1 800 zł.">
+                <g fill="var(--color-primary)">
+                  <rect x="4" y="12" width="7" height="88" rx="2"/><rect x="14" y="93" width="7" height="7" rx="2"/><rect x="24" y="92" width="7" height="8" rx="2"/>
+                  <rect x="34" y="97" width="7" height="3" rx="2"/><rect x="44" y="95" width="7" height="5" rx="2"/><rect x="64" y="95" width="7" height="5" rx="2"/>
+                  <rect x="74" y="96" width="7" height="4" rx="2"/><rect x="84" y="84" width="7" height="16" rx="2"/><rect x="94" y="98" width="7" height="2" rx="2"/>
+                  <rect x="104" y="88" width="7" height="12" rx="2"/><rect x="114" y="81" width="7" height="19" rx="2"/><rect x="124" y="98" width="7" height="2" rx="2"/>
+                  <rect x="134" y="94" width="7" height="6" rx="2"/><rect x="144" y="85" width="7" height="15" rx="2"/><rect x="154" y="97" width="7" height="3" rx="2"/>
+                  <rect x="164" y="80" width="7" height="20" rx="2" id="bar-today"/>
+                </g>
+                <path d="M168 80 L 316 64" stroke="var(--color-info)" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+                <text x="316" y="58" text-anchor="end" font-size="10" fill="var(--color-info)">prognoza</text>
+                <line x1="0" y1="100" x2="320" y2="100" stroke="var(--color-divider)"/>
+              </svg>
+            </div>
+            <div class="card">
+              <div class="card-head"><p class="overline">Ostatnie transakcje</p><button class="link" data-go="s04">Wszystkie</button></div>
+              <ul class="tx-list" id="recent"></ul>
+            </div>
+            <div class="card">
+              <div class="card-head"><p class="overline">Cele</p><button class="link" data-go="s11">Wszystkie</button></div>
+              <div class="goal" data-go="s12" role="button" tabindex="0"><div class="ring" style="--p:40" data-label="40%"></div><div class="g"><b>🏖 Wakacje 2027</b><span class="small muted num">2 400 / 6 000 zł · do 30.06</span><br><span class="status warn">! zagrożony</span></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-04 -->
+        <section class="screen" id="s04" data-tab="s04" data-title="S-04 Transakcje" data-req="F-05 F-08 F-11" data-flow="FL-09"
+                 data-note="Lista pogrupowana po dniach z sumą dnia. Znaczniki źródła: 🏦 bank, 🧾 paragon, ↻ cykliczna. Sekcja „Do przejrzenia” zbiera transakcje bankowe bez pewnej kategorii.">
+          <div class="appbar"><h2 class="title-lg">Transakcje</h2><button class="icon-btn" aria-label="Filtry">⚲</button></div>
+          <div class="offline">☁ Offline · zmiany zostaną wysłane po połączeniu</div>
+          <div class="content">
+            <div class="search" role="search">⌕ <span>Szukaj: opis, kwota, sklep</span></div>
+            <div class="chips">
+              <button class="chip filter" aria-pressed="true">Grudzień 2026</button>
+              <button class="chip">Wydatki</button><button class="chip">Kategorie</button><button class="chip">Konta</button><button class="chip">Osoba</button>
+            </div>
+            <div class="summary-strip" id="tx-summary">24 transakcje · wydatki 3 559,25 zł · przychody 6 200,00 zł</div>
+            <div class="review"><span class="sym warn" style="width:28px;height:28px;border-radius:14px;display:grid;place-items:center;font-weight:800">!</span><span style="flex:1"><b>Do przejrzenia (2)</b><br>Transakcje z banku bez pewnej kategorii</span><button class="link">Przejrzyj</button></div>
+            <div id="tx-days"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-05 -->
+        <section class="screen" id="s05" data-title="S-05 Szczegóły transakcji" data-req="F-05 F-06 F-07 F-09 F-21"
+                 data-note="Edycja w miejscu: każde pole zapisuje się po zmianie (snackbar z Cofnij). Transakcji z banku nie można usunąć, tylko ukryć.">
+          <div class="appbar"><button class="icon-btn" data-back aria-label="Wstecz">‹</button><h2></h2><button class="icon-btn" aria-label="Więcej akcji">⋯</button></div>
+          <div class="content no-tabs">
+            <div style="text-align:center; padding: 6px 0 16px">
+              <div class="cat-ico" style="margin:0 auto 8px; width:56px; height:56px; font-size:26px; background: color-mix(in srgb, var(--cat-3) 18%, transparent)">🛍</div>
+              <div class="exp num" style="font: var(--text-display)">▼ 49,99 €</div>
+              <div class="muted small num">-212,46 zł · kurs NBP 4,2500 z 15.12.2026</div>
+            </div>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item"><div class="t"><span>Kategoria</span><b>🛍 Zakupy</b></div><span class="muted">›</span></div>
+              <div class="list-item"><div class="t"><span>Konto</span><b>Konto bankowe (mBank)</b></div><span class="muted">›</span></div>
+              <div class="list-item"><div class="t"><span>Data</span><b>15.12.2026, 18:02</b></div><span class="muted">›</span></div>
+              <div class="list-item"><div class="t"><span>Opis</span><b>Zakup w sklepie zagranicznym</b></div><span class="muted">›</span></div>
+              <div class="list-item"><div class="t"><span>Dodał(a)</span><b>Ola</b></div></div>
+            </div>
+            <div class="card">
+              <p class="overline" style="margin-bottom:10px">Paragon</p>
+              <div style="display:flex; gap:10px"><div style="width:64px;height:84px;border-radius:8px;background:#F4F1EA;border:1px solid var(--color-divider)"></div><button class="btn outline" style="height:84px">+ Dodaj zdjęcie</button></div>
+            </div>
+            <div class="card small"><b>🏦 Zaimportowano z mBank</b><br><span class="muted">15.12.2026, 18:02 · Połączono z wpisem ręcznym · <u>Rozłącz</u></span></div>
+            <button class="btn secondary block">Podziel na kategorie</button>
+            <button class="btn danger block" style="margin-top:10px">Ukryj: nie licz w budżecie</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-07 -->
+        <section class="screen" id="s07" data-title="S-07 Skaner paragonu" data-req="F-20" data-flow="FL-03" data-dark-status
+                 data-note="Ramka wykrytego paragonu pulsuje. Zdjęcie robi się samo, gdy obraz jest ostry (z wibracją). Wskazówki są ogłaszane przez czytnik ekranu.">
+          <div class="camera" style="margin-top:-44px">
+            <button class="icon-btn" data-back aria-label="Zamknij skaner" style="position:absolute; top:52px; left:12px; color:#fff">✕</button>
+            <div class="cam-hint" role="status">Trzymaj nieruchomo…</div>
+            <div class="frame"></div>
+            <div class="receipt">
+              <div style="text-align:center;font-weight:700">BIEDRONKA</div>
+              <div style="text-align:center">NIP 779-10-11-327</div>
+              <div style="text-align:center">15.12.2026 17:41</div><br>
+              Chleb żytni ........ 6,49<br>Mleko 2% ........... 3,99<br>Jabłka 1,2 kg ....... 5,94<br>Ser gouda ......... 12,99<br>Kawa ziarnista .... 26,73<br>
+              <br><b>SUMA PLN ......... 56,14</b><br><br>
+              <div style="text-align:center">PARAGON FISKALNY</div>
+            </div>
+          </div>
+          <div class="cam-bar">
+            <button aria-label="Latarka">ϟ</button>
+            <button class="shutter" aria-label="Zrób zdjęcie" data-go="s08"></button>
+            <button aria-label="Wybierz z galerii">▣</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-08 -->
+        <section class="screen" id="s08" data-title="S-08 Weryfikacja paragonu" data-req="F-20 F-21" data-flow="FL-03"
+                 data-note="Pola z niską pewnością OCR mają tło ostrzegawcze i znak ! „Sprawdź”. Jeśli istnieje pasująca transakcja z banku, paragon zostaje dołączony zamiast tworzyć duplikat.">
+          <div class="appbar"><button class="icon-btn" data-go="s07" aria-label="Wstecz">‹</button><h2>Sprawdź dane</h2></div>
+          <div class="content no-tabs">
+            <div style="display:flex; gap:14px; align-items:center; margin-bottom:6px">
+              <div style="width:70px;height:96px;background:#F4F1EA;border-radius:8px;border:1px solid var(--color-divider)"></div>
+              <div class="small muted">Odczytano 4 z 4 pól. Dotknij pola, aby zobaczyć miejsce na zdjęciu.</div>
+            </div>
+            <label class="label">Sklep</label><input class="input" value="Biedronka (Jeronimo Martins)">
+            <div class="row2">
+              <div><label class="label">Data</label><input class="input" value="15.12.2026"></div>
+              <div><label class="label">Suma</label><input class="input num" value="56,14 zł"></div>
+            </div>
+            <label class="label">Kategoria <span class="warn" style="font-weight:700">! Sprawdź</span></label>
+            <input class="input uncertain" value="🍔 Jedzenie" aria-describedby="unc">
+            <div id="unc" class="caption warn" style="margin-top:4px">Pewność odczytu 72%. Potwierdź lub zmień.</div>
+            <div class="card" style="margin-top:16px; box-shadow: inset 0 0 0 2px var(--color-info)">
+              <b>Pasuje do transakcji z banku</b>
+              <div class="small muted">Biedronka · -56,14 zł · 15.12.2026 · mBank</div>
+              <button class="btn primary block" style="margin-top:12px" data-go="s04">Dołącz paragon do tej transakcji</button>
+            </div>
+            <button class="btn ghost block">To inny wydatek: zapisz osobno</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-09 -->
+        <section class="screen" id="s09" data-tab="s09" data-title="S-09 Budżety" data-req="F-13 F-14" data-flow="FL-06"
+                 data-note="Najpierw przekroczone, potem blisko limitu. Status zawsze ma znak (✓ ! ✗) i tekst, nie tylko kolor. Dotknięcie paska otwiera arkusz edycji limitu (S-10).">
+          <div class="appbar"><h2 class="title-lg">Budżety</h2><button class="icon-btn" aria-label="Więcej">⋯</button></div>
+          <div class="content">
+            <div class="card">
+              <p class="overline">Grudzień 2026</p>
+              <div style="font: var(--text-h2); margin: 4px 0" class="num"><span id="b-total">1 759,25 zł</span> <span class="muted small">z 2 500,00 zł</span></div>
+              <div class="bar"><i id="b-total-bar" style="width:70%; background: var(--color-primary)"></i></div>
+              <div class="small" style="margin-top:6px"><span class="exp" style="font-weight:700">✗ przekroczone: 2</span> · <span class="muted">zostało ok. 53 zł dziennie</span></div>
+            </div>
+            <div class="card" id="budgets"></div>
+            <div class="card small"><b>Kategorie bez limitu (2)</b><br><span class="muted">🏠 Mieszkanie 1 800,00 zł · 💊 Zdrowie 0,00 zł</span> <button class="link">Ustaw</button></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-11 -->
+        <section class="screen" id="s11" data-tab="s11" data-title="S-11 Cele" data-req="F-18" data-flow="FL-07"
+                 data-note="Pierścień postępu + status słowami. Cel zagrożony od razu podaje, ile odkładać miesięcznie.">
+          <div class="appbar"><h2 class="title-lg">Cele</h2><button class="icon-btn" aria-label="Nowy cel">＋</button></div>
+          <div class="content">
+            <div class="chips"><button class="chip" aria-pressed="true">Aktywne (3)</button><button class="chip">Osiągnięte (1)</button></div>
+            <div class="card goal" data-go="s12" role="button" tabindex="0"><div class="ring" style="--p:40" data-label="40%"></div><div class="g"><b>🏖 Wakacje 2027</b><span class="small muted num">2 400 / 6 000 zł · do 30.06.2027</span><br><span class="status warn">! odkładaj 600 zł/mies.</span></div></div>
+            <div class="card goal"><div class="ring" style="--p:72" data-label="72%"></div><div class="g"><b>💻 Nowy laptop</b><span class="small muted num">3 600 / 5 000 zł · do 31.03.2027</span><br><span class="status ok">✓ na dobrej drodze</span></div></div>
+            <div class="card goal"><div class="ring" style="--p:18; --c: var(--color-income)" data-label="18%"></div><div class="g"><b>🛟 Poduszka finansowa</b><span class="small muted num">2 700 / 15 000 zł · bez terminu</span><br><span class="status ok">✓ 450 zł/mies.</span></div></div>
+            <button class="btn secondary block">＋ Nowy cel</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-12 -->
+        <section class="screen" id="s12" data-title="S-12 Szczegóły celu" data-req="F-18 F-19" data-flow="FL-07"
+                 data-note="Prognoza słowami („w tym tempie osiągniesz cel w sierpniu”) i wykres wpłat z linią potrzebnego tempa.">
+          <div class="appbar"><button class="icon-btn" data-back aria-label="Wstecz">‹</button><h2>🏖 Wakacje 2027</h2><button class="icon-btn" aria-label="Edytuj">✎</button></div>
+          <div class="content no-tabs">
+            <div style="display:flex; justify-content:center; padding: 8px 0 12px"><div class="ring big" style="--p:40" data-label="40%"></div></div>
+            <div style="text-align:center"><div class="num" style="font: var(--text-h1)">2 400 zł <span class="muted" style="font: var(--text-h3)">z 6 000 zł</span></div>
+              <span class="status warn">! zagrożony</span>
+              <p class="small" style="margin: 10px 8px">W tym tempie (400 zł/mies.) osiągniesz cel w <b>sierpniu 2027</b>, 2 miesiące po terminie. Odkładaj <b>600 zł/mies.</b>, aby zdążyć do 30.06.</p></div>
+            <div class="row2"><button class="btn primary">＋ Wpłać</button><button class="btn secondary">− Wypłać</button></div>
+            <div class="card" style="margin-top:12px">
+              <p class="overline">Wpłaty</p>
+              <svg class="chart" viewBox="0 0 320 120" role="img" aria-label="Wpłaty: 6 wpłat po 400 zł, potrzebne tempo 600 zł miesięcznie">
+                <polyline points="10,110 60,95 110,80 160,64 210,50 260,34" fill="none" stroke="var(--color-info)" stroke-width="3"/>
+                <polyline points="10,110 310,10" fill="none" stroke="var(--color-text-muted)" stroke-dasharray="5 5"/>
+                <text x="306" y="24" font-size="10" text-anchor="end" fill="var(--color-text-muted)">potrzebne tempo</text>
+              </svg>
+            </div>
+            <div class="card"><div class="list-item"><div class="t"><b>Automatyczne odkładanie</b><span>Zaokrąglaj wydatki do 5 zł</span></div><button class="switch" role="switch" aria-checked="true" aria-label="Zaokrąglaj wydatki"></button></div></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-13 -->
+        <section class="screen" id="s13" data-title="S-13 Rachunki" data-req="F-22 F-23" data-flow="FL-08"
+                 data-note="Kalendarz: kształt i kolor znacznika (● do zapłaty, ✓ zapłacony, ! po terminie). Lista z przyciskiem „Zapłacone”. Propozycja subskrypcji wykrytej z historii.">
+          <div class="appbar"><button class="icon-btn" data-go="s20" aria-label="Wstecz">‹</button><h2>Rachunki</h2><button class="icon-btn" aria-label="Dodaj rachunek">＋</button></div>
+          <div class="content no-tabs">
+            <div class="card"><p class="overline">Do końca okresu</p><div class="num" style="font: var(--text-h2)">2 rachunki · 1 823,99 zł</div></div>
+            <div class="card">
+              <div class="cal" id="cal"></div>
+            </div>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item"><div class="cat-ico" style="background: color-mix(in srgb, var(--cat-2) 18%, transparent)">🏠</div><div class="t"><b>Czynsz</b><span>01.01 · za 14 dni · konto wspólne</span></div><div style="text-align:right"><b class="num">1 800,00 zł</b><br><button class="link" style="padding:4px 0">Zapłacone</button></div></div>
+              <div class="list-item"><div class="cat-ico" style="background: color-mix(in srgb, var(--cat-5) 18%, transparent)">🎮</div><div class="t"><b>Spotify</b><span>05.01 · karta</span></div><div style="text-align:right"><b class="num">23,99 zł</b><br><button class="link" style="padding:4px 0">Zapłacone</button></div></div>
+              <div class="list-item"><div class="cat-ico" style="background: color-mix(in srgb, var(--cat-1) 18%, transparent)">💡</div><div class="t"><b>Prąd i internet</b><span class="inc">✓ zapłacono 18.12 (bank)</span></div><b class="num">315,61 zł</b></div>
+            </div>
+            <div class="review"><span style="font-size:20px">↻</span><span style="flex:1"><b>Wygląda na subskrypcję</b><br>Netflix 43,00 zł co miesiąc (3 razy)</span><button class="link">Dodaj</button></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-14 -->
+        <section class="screen" id="s14" data-title="S-14 Raporty" data-req="F-24 F-25 F-26"
+                 data-note="Każdy wykres ma przełącznik Wykres / Tabela. Porównanie z poprzednim okresem ze strzałką i procentem.">
+          <div class="appbar"><button class="icon-btn" data-go="s20" aria-label="Wstecz">‹</button><h2>Raporty</h2><button class="icon-btn" aria-label="Eksportuj">⇩</button></div>
+          <div class="content no-tabs">
+            <div class="chips"><button class="chip">3 mies.</button><button class="chip" aria-pressed="true">6 mies.</button><button class="chip">12 mies.</button><button class="chip">Własny</button></div>
+            <div class="card">
+              <div class="card-head"><p class="overline">Przychody i wydatki</p><span class="segmented" style="padding:2px"><button class="t" aria-pressed="true" style="height:28px; padding: 0 10px; font: var(--text-caption); font-weight:700">Wykres</button><button style="height:28px; padding: 0 10px; font: var(--text-caption)">Tabela</button></span></div>
+              <svg class="chart" viewBox="0 0 320 150" role="img" aria-label="Trend 6 miesięcy: przychody stałe 6 200 zł, wydatki od 3 559 do 4 340 zł">
+                <g font-size="10" fill="var(--color-text-muted)" text-anchor="middle">
+                  <text x="30" y="146">lip</text><text x="80" y="146">sie</text><text x="130" y="146">wrz</text><text x="180" y="146">paź</text><text x="230" y="146">lis</text><text x="280" y="146">gru</text>
+                </g>
+                <g fill="var(--color-income)"><rect x="17" y="30" width="12" height="104" rx="3"/><rect x="67" y="30" width="12" height="104" rx="3"/><rect x="117" y="30" width="12" height="104" rx="3"/><rect x="167" y="30" width="12" height="104" rx="3"/><rect x="217" y="30" width="12" height="104" rx="3"/><rect x="267" y="30" width="12" height="104" rx="3"/></g>
+                <g fill="var(--color-expense)"><rect x="31" y="65" width="12" height="69" rx="3"/><rect x="81" y="61" width="12" height="73" rx="3"/><rect x="131" y="63" width="12" height="71" rx="3"/><rect x="181" y="61" width="12" height="73" rx="3"/><rect x="231" y="62" width="12" height="72" rx="3"/><rect x="281" y="74" width="12" height="60" rx="3"/></g>
+                <line x1="0" y1="134" x2="320" y2="134" stroke="var(--color-divider)"/>
+              </svg>
+              <div class="caption"><span class="inc">■ ▲ Przychody</span> · <span class="exp">■ ▼ Wydatki</span></div>
+            </div>
+            <div class="card">
+              <p class="overline">Struktura wydatków · grudzień</p>
+              <div style="display:flex; gap:16px; align-items:center; margin-top:8px">
+                <div style="width:110px;height:110px;border-radius:50%;flex:none;background:conic-gradient(var(--cat-1) 0 51%, var(--cat-2) 0 68%, var(--cat-3) 0 82%, var(--cat-4) 0 91%, var(--cat-5) 0 95%, var(--cat-6) 0 100%);display:grid;place-items:center"><div style="width:70px;height:70px;border-radius:50%;background:var(--color-surface);display:grid;place-items:center;font:700 13px/1.2 var(--font-sans);text-align:center">3 559<br>zł</div></div>
+                <div class="caption" style="line-height:20px">
+                  <div><span style="color:var(--cat-1)">■</span> 🏠 Mieszkanie 51%</div><div><span style="color:var(--cat-2)">■</span> 🍔 Jedzenie 17%</div><div><span style="color:var(--cat-3)">■</span> 🛍 Zakupy 14%</div><div><span style="color:var(--cat-4)">■</span> 💡 Rachunki 9%</div><div><span style="color:var(--cat-5)">■</span> 🚌 Transport 4%</div><div><span style="color:var(--cat-6)">■</span> 🎮 Rozrywka 4%</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <p class="overline">W porównaniu z listopadem</p>
+              <table class="compare"><tbody>
+                <tr><td>🍔 Jedzenie</td><td class="num">615,18 zł</td><td class="exp num">▲ 12%</td></tr>
+                <tr><td>🛍 Zakupy</td><td class="num">512,28 zł</td><td class="exp num">▲ 8%</td></tr>
+                <tr><td>🚌 Transport</td><td class="num">158,92 zł</td><td class="inc num">▼ 31%</td></tr>
+              </tbody></table>
+            </div>
+            <div class="row2"><button class="btn secondary">Eksport CSV</button><button class="btn secondary">Raport PDF</button></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-15 -->
+        <section class="screen" id="s15" data-title="S-15 Konta" data-req="F-10 F-11 F-12 F-17" data-flow="FL-04"
+                 data-note="Karta banku pokazuje stan zgody PSD2 i synchronizacji. Przełącznik Wspólne / Prywatne decyduje, co widzi gospodarstwo.">
+          <div class="appbar"><button class="icon-btn" data-go="s20" aria-label="Wstecz">‹</button><h2>Konta</h2></div>
+          <div class="content no-tabs">
+            <p class="overline" style="margin: 6px 0 8px">Banki</p>
+            <div class="card">
+              <div style="display:flex; gap:12px; align-items:center"><div class="acc" style="padding:0;width:auto;box-shadow:none"><div class="logo" style="background:#D6001C;margin:0">mB</div></div><div style="flex:1"><b>mBank · eKonto</b><div class="caption muted">zsynchronizowano 2 min temu</div></div><b class="num">14 413,72 zł</b></div>
+              <div class="review" style="margin: 12px 0 4px"><span class="warn" style="font-weight:800">!</span><span style="flex:1">Zgoda wygasa za 7 dni</span><button class="link" data-go="s16">Odnów</button></div>
+              <div class="list-item"><div class="t"><b>Widoczne w gospodarstwie</b><span>Kasia i Marek widzą transakcje</span></div><button class="switch" role="switch" aria-checked="true" aria-label="Konto wspólne"></button></div>
+            </div>
+            <p class="overline" style="margin: 14px 0 8px">Gotówka i karty</p>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item"><div class="t"><b>💵 Gotówka</b><span>ręczne · saldo początkowe 800,00 zł</span></div><b class="num">1 336,24 zł</b></div>
+              <div class="list-item"><div class="t"><b>◎ Oszczędności 🔒</b><span>prywatne</span></div><b class="num">2 400,00 zł</b></div>
+            </div>
+            <div class="card" style="display:flex;justify-content:space-between"><b>Razem</b><b class="num">18 149,96 zł</b></div>
+            <button class="btn primary block" data-go="s16">＋ Połącz bank</button>
+            <button class="btn ghost block">Dodaj konto ręczne</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-16 -->
+        <section class="screen" id="s16" data-title="S-16 Połączenie z bankiem" data-req="F-10" data-flow="FL-04"
+                 data-note="Krok 2 z 3: zanim użytkownik przejdzie do banku, widzi, co udostępnia i czego aplikacja NIE robi. Zgoda na 180 dni.">
+          <div class="appbar"><button class="icon-btn" data-back aria-label="Wstecz">‹</button><h2>Połącz bank</h2></div>
+          <div class="content no-tabs">
+            <div class="steps" aria-label="Krok 2 z 3"><span>1 Bank</span><span class="on">2 Zgoda</span><span>3 Konta</span></div>
+            <div style="display:flex; gap:12px; align-items:center; margin-bottom: 14px"><div class="acc" style="padding:0;width:auto;box-shadow:none"><div class="logo" style="background:#D6001C;margin:0;width:48px;height:48px">mB</div></div><h3 style="margin:0; font: var(--text-h2)">mBank</h3></div>
+            <div class="card">
+              <div class="perm"><span class="ico" style="background:var(--color-income-soft)">✓</span><div><b>Widzimy</b><span class="small muted">Salda i historię transakcji wybranych kont</span></div></div>
+              <div class="perm"><span class="ico" style="background:var(--color-expense-soft)">✕</span><div><b>Nie widzimy i nie robimy</b><span class="small muted">Nie znamy Twojego hasła. Nie wykonujemy przelewów.</span></div></div>
+              <div class="perm"><span class="ico" style="background:var(--color-info-soft)">⏱</span><div><b>Na 180 dni</b><span class="small muted">Przypomnimy o odnowieniu. Odwołasz zgodę w każdej chwili.</span></div></div>
+            </div>
+            <p class="caption muted">Połączenie zapewnia licencjonowany dostawca usług dostępu do informacji o rachunku (PSD2).</p>
+            <button class="btn primary block">Przejdź do mBanku ↗</button>
+            <button class="btn ghost block" data-back>Anuluj</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-17 -->
+        <section class="screen" id="s17" data-title="S-17 Gospodarstwo" data-req="F-16 F-17" data-flow="FL-05"
+                 data-note="Role widoczne przy każdej osobie. Zaproszenie linkiem lub QR (7 dni, jednorazowe).">
+          <div class="appbar"><button class="icon-btn" data-go="s20" aria-label="Wstecz">‹</button><h2>Gospodarstwo „Dom”</h2></div>
+          <div class="content no-tabs">
+            <div class="card">
+              <div class="member"><div class="avatar" style="background:#E8508A">M</div><div style="flex:1"><b>Marek (Ty)</b><div class="caption muted">od 01.11.2026</div></div><span class="tag">Właściciel</span></div>
+              <div class="member"><div class="avatar" style="background:#4D8EF7">K</div><div style="flex:1"><b>Kasia</b><div class="caption muted">dołączyła 12.11.2026</div></div><span class="tag">Członek</span></div>
+              <div class="member"><div class="avatar" style="background:#3EC27A">Z</div><div style="flex:1"><b>Zosia</b><div class="caption muted">dołączyła 20.11.2026</div></div><span class="tag">Obserwator</span></div>
+            </div>
+            <div class="card small"><b>Oczekujące zaproszenie</b><br><span class="muted">Członek · wygasa 22.12.2026</span> <button class="link">Anuluj</button></div>
+            <button class="btn primary block">＋ Zaproś osobę</button>
+            <p class="overline" style="margin: 18px 0 8px">Co jest wspólne</p>
+            <div class="card small">Konta: mBank, Gotówka · Budżety: wszystkie · Cele: Wakacje 2027<br><span class="muted">Twoje prywatne konta: Oszczędności 🔒</span></div>
+            <button class="btn danger block">Usuń gospodarstwo</button>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-18 -->
+        <section class="screen" id="s18" data-title="S-18 Powiadomienia" data-req="F-12 F-15 F-29"
+                 data-note="Nieprzeczytane: pogrubione z kropką. Każde powiadomienie ma jedną akcję prowadzącą do miejsca, którego dotyczy.">
+          <div class="appbar"><button class="icon-btn" data-back aria-label="Wstecz">‹</button><h2>Powiadomienia</h2><button class="icon-btn" aria-label="Ustawienia powiadomień">⚙</button></div>
+          <div class="content no-tabs">
+            <p class="overline" style="margin: 8px 0">Dziś</p>
+            <div class="card" style="padding: 0 16px">
+              <div class="notif unread" style="border:0"><span class="sym exp" style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;font-weight:800;flex:none">✗</span><div><b>Przekroczono budżet Rachunki</b><div class="small muted">o 15,61 zł · 09:12</div><button class="link" data-go="s09">Zobacz budżet</button></div></div>
+              <div class="notif unread"><span class="sym info" style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none">🏦</span><div><b>Zaimportowano 4 transakcje</b><div class="small muted">2 do przejrzenia · 08:30</div><button class="link" data-go="s04">Przejrzyj</button></div></div>
+            </div>
+            <p class="overline" style="margin: 14px 0 8px">Wcześniej w tym tygodniu</p>
+            <div class="card" style="padding: 0 16px">
+              <div class="notif unread" style="border:0"><span class="sym warn" style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;font-weight:800;flex:none">!</span><div><b>Zgoda mBank wygasa za 7 dni</b><div class="small muted">wt., 15.12</div><button class="link" data-go="s16">Odnów</button></div></div>
+              <div class="notif"><span class="sym info" style="width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none">☺</span><div><b>Zosia dołączyła do gospodarstwa</b><div class="small muted">pon., 14.12</div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-19 -->
+        <section class="screen" id="s19" data-title="S-19 Ustawienia" data-req="F-02 F-09 F-26 F-28 F-29 F-30"
+                 data-note="Zmiany zapisują się od razu i obowiązują na wszystkich urządzeniach. Motyw przełącza się na żywo (spróbuj).">
+          <div class="appbar"><button class="icon-btn" data-go="s20" aria-label="Wstecz">‹</button><h2>Ustawienia</h2></div>
+          <div class="content no-tabs">
+            <p class="overline" style="margin: 6px 0 8px">Wygląd</p>
+            <div class="card">
+              <div class="segmented" role="radiogroup" aria-label="Motyw"><button class="t" data-theme-set="light" aria-pressed="true">Jasny</button><button class="t" data-theme-set="dark" aria-pressed="false">Ciemny</button><button class="t">Systemowy</button></div>
+              <div class="list-item" style="margin-top:8px"><div class="t"><b>Wysoki kontrast</b></div><button class="switch" role="switch" aria-checked="false" aria-label="Wysoki kontrast"></button></div>
+              <div class="list-item"><div class="t"><b>Ogranicz animacje</b></div><button class="switch" role="switch" aria-checked="false" aria-label="Ogranicz animacje"></button></div>
+              <div class="list-item"><div class="t"><b>Ukrywaj kwoty na pulpicie</b><span>tryb dyskretny</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Ukrywaj kwoty"></button></div>
+            </div>
+            <p class="overline" style="margin: 14px 0 8px">Bezpieczeństwo</p>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item"><div class="t"><b>Blokada Face ID</b><span>po 1 min w tle</span></div><button class="switch" role="switch" aria-checked="true" aria-label="Blokada aplikacji"></button></div>
+              <div class="list-item"><div class="t"><b>Weryfikacja dwuetapowa</b><span>włączona · aplikacja TOTP</span></div><span class="muted">›</span></div>
+            </div>
+            <p class="overline" style="margin: 14px 0 8px">Finanse</p>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item"><div class="t"><b>Waluta główna</b></div><span class="muted">PLN ›</span></div>
+              <div class="list-item"><div class="t"><b>Miesiąc zaczyna się</b></div><span class="muted">1. dnia ›</span></div>
+              <div class="list-item"><div class="t"><b>Ostrzegaj przy budżecie</b></div><span class="muted">80% ›</span></div>
+              <div class="list-item"><div class="t"><b>Kategorie i reguły</b></div><span class="muted">16 · 4 reguły ›</span></div>
+            </div>
+            <p class="overline" style="margin: 14px 0 8px">Dane</p>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item"><div class="t"><b>Kosz</b><span>3 transakcje · 30 dni</span></div><span class="muted">›</span></div>
+              <div class="list-item"><div class="t"><b>Pobierz moje dane</b><span>ZIP: JSON, CSV, załączniki</span></div><span class="muted">›</span></div>
+              <div class="list-item"><div class="t"><b class="exp">Usuń konto</b></div><span class="muted">›</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ S-20 -->
+        <section class="screen" id="s20" data-tab="s20" data-title="S-20 Więcej" data-req="-"
+                 data-note="Rzadziej używane sekcje: każda pozycja z ikoną i krótkim opisem.">
+          <div class="appbar"><h2 class="title-lg">Więcej</h2></div>
+          <div class="content">
+            <div class="card" style="display:flex; gap:12px; align-items:center"><div class="avatar" style="background:#E8508A; width:48px; height:48px">O</div><div style="flex:1"><b>Ola Nowak</b><div class="caption muted">Plan Plus · ola@example.com</div></div></div>
+            <div class="card" style="padding: 4px 16px">
+              <div class="list-item" data-go="s13" role="button" tabindex="0"><span style="font-size:20px">▦</span><div class="t"><b>Rachunki</b><span>2 w tym okresie</span></div><span class="badge" style="position:static">1</span></div>
+              <div class="list-item" data-go="s14" role="button" tabindex="0"><span style="font-size:20px">▥</span><div class="t"><b>Raporty</b><span>trendy, struktura, eksport</span></div><span class="muted">›</span></div>
+              <div class="list-item" data-go="s15" role="button" tabindex="0"><span style="font-size:20px">¤</span><div class="t"><b>Konta</b><span>bank, gotówka, karty</span></div><span class="muted">›</span></div>
+              <div class="list-item" data-go="s17" role="button" tabindex="0"><span style="font-size:20px">☺</span><div class="t"><b>Gospodarstwo</b><span>„Dom” · 3 osoby</span></div><span class="muted">›</span></div>
+              <div class="list-item" data-go="s19" role="button" tabindex="0"><span style="font-size:20px">⚙</span><div class="t"><b>Ustawienia</b><span>wygląd, bezpieczeństwo, dane</span></div><span class="muted">›</span></div>
+              <div class="list-item"><span style="font-size:20px">?</span><div class="t"><b>Pomoc</b><span>centrum pomocy, kontakt</span></div><span class="muted">›</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- --------------------------------------------- wspólne: tab bar, FAB, arkusze -->
+        <nav class="tabbar" id="tabbar" aria-label="Nawigacja główna">
+          <button data-go="s03"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v8a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Pulpit</button>
+          <button data-go="s04"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8"/><circle cx="4" cy="12" r=".8"/><circle cx="4" cy="18" r=".8"/></svg>Transakcje</button>
+          <button data-go="s09"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg>Budżety</button>
+          <button data-go="s11"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Cele</button>
+          <button data-go="s20"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Więcej</button>
+        </nav>
+        <button class="fab" id="fab" aria-label="Dodaj transakcję (przytrzymaj: skanuj paragon)">+</button>
+
+        <div class="scrim" id="scrim"></div>
+
+        <!-- S-06 Szybkie dodawanie -->
+        <div class="sheet" id="s06" role="dialog" aria-modal="true" aria-labelledby="s06-title" data-title="S-06 Szybkie dodawanie" data-req="F-04 F-06" data-flow="FL-02"
+             data-note="Fokus od razu w polu kwoty. Kategoria podpowiedziana (5 chipów). Zapisz aktywny od kwoty > 0. Po zapisie snackbar z Cofnij przez 10 s.">
+          <div class="grab"></div>
+          <h3 id="s06-title" class="sr">Nowa transakcja</h3>
+          <div class="segmented" role="radiogroup" aria-label="Typ">
+            <button class="e" aria-pressed="true" data-kind="e">▼ Wydatek</button>
+            <button class="i" aria-pressed="false" data-kind="i">▲ Przychód</button>
+            <button class="t" aria-pressed="false" data-kind="t">⇄ Przelew</button>
+          </div>
+          <div class="amount-field">
+            <label for="qa-amount" class="sr">Kwota</label>
+            <input id="qa-amount" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-describedby="qa-err">
+            <button class="cur" aria-label="Waluta: złoty">zł</button>
+          </div>
+          <div class="field-err" id="qa-err" aria-live="polite"></div>
+          <span class="label">Kategoria · podpowiedź na podstawie godziny i historii</span>
+          <div class="chips" id="qa-cats"></div>
+          <div class="row2">
+            <div><span class="label">Data</span><div class="chips" style="padding:0"><button class="chip" aria-pressed="true">Dziś</button><button class="chip">Wczoraj</button><button class="chip" aria-label="Wybierz datę">📅</button></div></div>
+            <div><label class="label" for="qa-acc">Konto</label><select class="input" id="qa-acc"><option>Gotówka</option><option>Konto bankowe</option></select></div>
+          </div>
+          <label class="label" for="qa-note">Opis (opcjonalnie)</label>
+          <input class="input" id="qa-note" placeholder="np. kawa z koleżanką" list="qa-hints">
+          <datalist id="qa-hints"><option>Kawa</option><option>Biedronka</option><option>Pizza z ekipą</option></datalist>
+          <div class="preview" id="qa-preview" aria-live="polite">Podgląd: wpisz kwotę</div>
+          <button class="btn primary block" id="qa-save" disabled>Zapisz wydatek</button>
+          <button class="btn ghost block" id="qa-cancel">Anuluj</button>
+        </div>
+
+        <!-- S-10 Edycja limitu -->
+        <div class="sheet" id="s10" role="dialog" aria-modal="true" aria-labelledby="s10-title" data-title="S-10 Edycja limitu" data-req="F-13"
+             data-note="Kontekst pod polem: średnie wydatki z 3 miesięcy i chipy szybkiego wyboru. Zmiana odświeża tylko jeden pasek.">
+          <div class="grab"></div>
+          <h3 id="s10-title" style="font: var(--text-h2); margin: 0 0 4px"><span id="lim-name">Jedzenie</span>: limit miesięczny</h3>
+          <p class="small muted" style="margin:0" id="lim-avg">Średnio wydajesz 980 zł/mies. (ostatnie 3 mies.)</p>
+          <div class="amount-field"><label for="lim-amount" class="sr">Limit</label><input id="lim-amount" inputmode="decimal" value="1000"><span class="cur" style="border:0">zł</span></div>
+          <div class="field-err" id="lim-err" aria-live="polite"></div>
+          <div class="chips" id="lim-chips"></div>
+          <div class="list-item"><div class="t"><b>Przenoś niewykorzystaną kwotę</b><span>na kolejny miesiąc</span></div><button class="switch" role="switch" aria-checked="false" aria-label="Przenoś niewykorzystaną kwotę"></button></div>
+          <button class="btn primary block" id="lim-save" style="margin-top:12px">Zapisz limit</button>
+          <button class="btn ghost block" id="lim-remove">Usuń limit</button>
+        </div>
+
+        <div class="snackbar" id="snack" role="status"><span id="snack-text"></span><button id="snack-undo">Cofnij</button></div>
+      </div>
+    </div>
+
+    <!-- =============================================================== WEB -->
+    <div class="web" id="web" hidden data-title="Web: Pulpit (≥ 1024 px)" data-req="F-14 F-32" data-note="Sidebar zamiast tab baru, przełącznik okresu i akcje w nagłówku, skróty jak w prototypie (Ctrl+N, Ctrl+Z, Alt+←/→), paleta poleceń Ctrl+K. Siatka 12 kolumn.">
+      <aside aria-label="Nawigacja główna">
+        <div class="brand">🐷 Skarbonka</div>
+        <a class="on" href="#">◈ Pulpit</a><a href="#">≡ Transakcje</a><a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg> Budżety</a><a href="#">◎ Cele</a><a href="#">▦ Rachunki</a><a href="#">▥ Raporty</a><a href="#">¤ Konta</a><a href="#">☺ Gospodarstwo</a>
+        <div class="spacer"></div>
+        <a href="#">⚙ Ustawienia</a>
+        <div style="display:flex;gap:10px;align-items:center;padding:12px 8px 0;border-top:1px solid var(--color-divider);margin-top:8px"><div class="avatar" style="background:#E8508A;width:32px;height:32px">O</div><span class="small">Ola Nowak<br><span class="caption muted">Plan Plus</span></span></div>
+      </aside>
+      <main>
+        <div class="top">
+          <h2>Pulpit</h2>
+          <span class="kbd">Ctrl K</span><span class="small muted">Szukaj</span>
+          <div class="period"><button class="icon-btn" aria-label="Poprzedni miesiąc">‹</button>Grudzień 2026<button class="icon-btn" aria-label="Następny miesiąc">›</button></div>
+          <button class="btn ghost">↶ Cofnij</button><button class="btn secondary">＋ Przychód</button><button class="btn primary">＋ Wydatek <span class="kbd" style="color:inherit;border-color:currentColor">Ctrl N</span></button>
+        </div>
+        <div class="grid">
+          <div class="hero" style="grid-column: span 5; margin:0">
+            <p class="overline">Możesz jeszcze wydać</p>
+            <div class="amount num">1 330,00 zł</div>
+            <div class="sub">ok. 95 zł dziennie do 31.12</div>
+            <div class="progress"><i style="width:70%"></i></div>
+            <div class="meta"><span>wydano 3 559 zł z 4 889 zł planu</span><span>14 dni do końca</span></div>
+          </div>
+          <div class="card" style="grid-column: span 4; margin:0"><p class="overline">Konta</p>
+            <div class="list-item"><div class="t"><b>mBank</b><span>2 min temu</span></div><b class="num">14 413,72 zł</b></div>
+            <div class="list-item"><div class="t"><b>Gotówka</b><span>ręczne</span></div><b class="num">1 336,24 zł</b></div>
+            <div class="list-item"><div class="t"><b>Razem</b></div><b class="num">15 749,96 zł</b></div>
+          </div>
+          <div class="card" style="grid-column: span 3; margin:0"><p class="overline">Wymaga uwagi</p>
+            <ul class="attention"><li><span class="sym exp exp">✗</span><div class="txt"><b>Rachunki 105%</b>ponad o 15,61 zł</div></li><li><span class="sym warn warn">!</span><div class="txt"><b>Zakupy 102%</b>ponad o 12,28 zł</div></li><li><span class="sym info info">▦</span><div class="txt"><b>Czynsz 01.01</b>1 800,00 zł</div></li></ul>
+          </div>
+          <div class="card" style="grid-column: span 8; margin:0"><div class="card-head"><p class="overline">Ostatnie transakcje</p><span class="caption muted">↑↓ Enter: szczegóły · Delete: usuń</span></div>
+            <table><thead><tr><th>Data</th><th>Kategoria</th><th>Opis</th><th>Konto</th><th class="r">Kwota</th></tr></thead><tbody id="web-recent"></tbody></table>
+          </div>
+          <div class="card" style="grid-column: span 4; margin:0"><p class="overline">Budżety</p><div id="web-budgets"></div></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <aside class="notes" aria-live="polite">
+    <h2>Opis ekranu</h2>
+    <h3 id="note-title"></h3>
+    <div class="ids" id="note-ids"></div>
+    <p id="note-text"></p>
+    <p class="muted">Specyfikacja ekranu: <code>05-ekrany.md</code>. Kolory i odstępy: <code>tokens.css</code>.</p>
+  </aside>
+</div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------ dane demonstracyjne
+const CATS = {
+  food: { name: "Jedzenie", icon: "🍔", color: "--cat-2", limit: 100000, spent: 61518 },
+  bills: { name: "Rachunki", icon: "💡", color: "--cat-1", limit: 30000, spent: 31561 },
+  shop: { name: "Zakupy", icon: "🛍", color: "--cat-3", limit: 50000, spent: 51228 },
+  fun: { name: "Rozrywka", icon: "🎮", color: "--cat-5", limit: 30000, spent: 15726 },
+  trans: { name: "Transport", icon: "🚌", color: "--cat-6", limit: 40000, spent: 15892 },
+  salary: { name: "Wynagrodzenie", icon: "💰", color: "--cat-8" },
+  grant: { name: "Stypendium", icon: "🎓", color: "--cat-7" },
+};
+const TX = [
+  { d: "2026-12-18", c: "fun", n: "Steam", a: "Konto bankowe", v: -8658, src: "🏦" },
+  { d: "2026-12-18", c: "bills", n: "Prąd i internet", a: "Konto bankowe", v: -31561, src: "🏦 ↻" },
+  { d: "2026-12-16", c: "food", n: "Biedronka", a: "Konto bankowe", v: -5614, src: "🏦 🧾" },
+  { d: "2026-12-15", c: "shop", n: "Zakup w sklepie zagranicznym", a: "Konto bankowe", v: -21246, src: "🏦", fx: "-49,99 €" },
+  { d: "2026-12-15", c: "food", n: "Pizza z ekipą", a: "Konto bankowe", v: -10538, src: "🏦" },
+  { d: "2026-12-15", c: "grant", n: "Stypendium rektora", a: "Konto bankowe", v: 80000, src: "🏦" },
+  { d: "2026-12-14", c: "fun", n: "Steam", a: "Konto bankowe", v: -2406, src: "🏦" },
+  { d: "2026-12-14", c: "food", n: "Biedronka", a: "Konto bankowe", v: -10689, src: "🏦" },
+  { d: "2026-12-12", c: "food", n: "Kawa", a: "Gotówka", v: -2985, src: "" },
+  { d: "2026-12-10", c: "salary", n: "Wypłata", a: "Konto bankowe", v: 520000, src: "🏦" },
+];
+let safeCents = 133000, planCents = 488900, spentCents = 355925;
+const DAYS_LEFT = 14;
+const fmt = (cents, sign = false) => {
+  const s = (Math.abs(cents) / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  return (sign ? (cents < 0 ? "-" : "+") : (cents < 0 ? "-" : "")) + s + " zł";
+};
+const grp = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+const DAYN = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
+const MONTH = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+const dayLabel = iso => { const t = new Date(iso + "T12:00"); return iso === "2026-12-18" ? "Dziś" : iso === "2026-12-17" ? "Wczoraj" : `${DAYN[t.getDay()]} ${t.getDate()} ${MONTH[t.getMonth()]}`; };
+const $ = s => document.querySelector(s);
+
+function txRow(t, fresh) {
+  const c = CATS[t.c];
+  const li = document.createElement("li");
+  li.className = "tx" + (fresh ? " fresh" : "");
+  li.tabIndex = 0;
+  li.dataset.go = "s05";
+  const kind = t.v < 0 ? "exp" : "inc";
+  const amount = (t.v < 0 ? "▼ " : "▲ ") + (t.fx ? `${t.fx}` : fmt(t.v, true));
+  li.innerHTML = `<span class="cat-ico" style="background: color-mix(in srgb, var(${c.color}) 18%, transparent)" aria-hidden="true">${c.icon}</span>
+    <div class="mid"><b>${t.n}</b><span>${c.name} · ${t.a}${t.src ? " · " + t.src : ""}</span></div>
+    <div class="amt num ${kind}">${amount}${t.fx ? `<div class="caption muted">${fmt(t.v, true)}</div>` : ""}</div>`;
+  li.setAttribute("aria-label", `${t.n}, ${c.name}, ${t.v < 0 ? "wydatek" : "przychód"} ${fmt(Math.abs(t.v))}`);
+  return li;
+}
+function renderRecent() {
+  const ul = $("#recent"); ul.innerHTML = "";
+  TX.slice(0, 5).forEach(t => ul.appendChild(txRow(t)));
+  const tb = $("#web-recent"); tb.innerHTML = "";
+  TX.slice(0, 7).forEach(t => {
+    const c = CATS[t.c];
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${t.d.split("-").reverse().join(".")}</td><td>${c.icon} ${c.name}</td><td>${t.n}</td><td>${t.a}</td><td class="r num ${t.v < 0 ? "exp" : "inc"}">${t.v < 0 ? "▼" : "▲"} ${fmt(t.v, true)}</td>`;
+    tb.appendChild(tr);
+  });
+}
+function renderDays() {
+  const box = $("#tx-days"); box.innerHTML = "";
+  const groups = {};
+  TX.forEach(t => (groups[t.d] = groups[t.d] || []).push(t));
+  Object.keys(groups).sort().reverse().forEach(d => {
+    const sum = groups[d].reduce((s, t) => s + t.v, 0);
+    const head = document.createElement("div");
+    head.className = "day-head";
+    head.innerHTML = `<span>${dayLabel(d)}</span><span class="num">${fmt(sum, true)}</span>`;
+    const ul = document.createElement("ul"); ul.className = "tx-list card"; ul.style.padding = "0 16px";
+    groups[d].forEach(t => ul.appendChild(txRow(t)));
+    box.append(head, ul);
+  });
+}
+function level(c) {
+  const p = c.spent / c.limit * 100;
+  if (p > 100) return { p, cls: "exp", sym: "✗", text: "przekroczony", color: "--color-expense" };
+  if (p >= 80) return { p, cls: "warn", sym: "!", text: "blisko limitu", color: "--color-warning" };
+  return { p, cls: "inc", sym: "✓", text: "w normie", color: "--color-income" };
+}
+function budgetHtml(key) {
+  const c = CATS[key], l = level(c);
+  const rest = c.limit - c.spent;
+  return `<div class="top"><span class="cat-ico" style="background: color-mix(in srgb, var(${c.color}) 18%, transparent)" aria-hidden="true">${c.icon}</span><b>${c.name}</b><span class="st ${l.cls}">${Math.round(l.p)}% ${l.sym} ${l.text}</span></div>
+    <div class="bar"><i style="width:${Math.min(100, l.p)}%; background: var(${l.color})"></i></div>
+    <div class="det">${fmt(c.spent)} / ${fmt(c.limit)} · ${rest >= 0 ? "zostało " + fmt(rest) : "ponad limit o " + fmt(-rest)}</div>`;
+}
+const order = () => Object.keys(CATS).filter(k => CATS[k].limit).sort((a, b) => level(CATS[b]).p - level(CATS[a]).p);
+function renderBudgets() {
+  const box = $("#budgets"); box.innerHTML = "";
+  order().forEach(k => {
+    const div = document.createElement("div");
+    div.className = "budget"; div.id = "budget-" + k; div.tabIndex = 0; div.setAttribute("role", "button");
+    div.innerHTML = budgetHtml(k);
+    div.addEventListener("click", () => openLimit(k));
+    box.appendChild(div);
+  });
+  const wb = $("#web-budgets"); wb.innerHTML = "";
+  order().forEach(k => { const d = document.createElement("div"); d.className = "budget"; d.id = "wbudget-" + k; d.innerHTML = budgetHtml(k); wb.appendChild(d); });
+}
+// Częściowe odświeżanie: aktualizujemy WYŁĄCZNIE elementy, których dotyczy zmiana.
+function updateBudget(key) {
+  ["budget-", "wbudget-"].forEach(p => {
+    const el = document.getElementById(p + key);
+    if (!el) return;
+    const l = level(CATS[key]), c = CATS[key];
+    el.querySelector(".st").className = "st " + l.cls;
+    el.querySelector(".st").textContent = `${Math.round(l.p)}% ${l.sym} ${l.text}`;
+    const bar = el.querySelector(".bar > i");
+    bar.style.width = Math.min(100, l.p) + "%"; bar.style.background = `var(${l.color})`;
+    const rest = c.limit - c.spent;
+    el.querySelector(".det").textContent = `${fmt(c.spent)} / ${fmt(c.limit)} · ${rest >= 0 ? "zostało " + fmt(rest) : "ponad limit o " + fmt(-rest)}`;
+  });
+  const total = order().reduce((s, k) => s + CATS[k].spent, 0);
+  $("#b-total").textContent = fmt(total);
+  $("#b-total-bar").style.width = Math.min(100, total / 250000 * 100) + "%";
+}
+function updateHero() {
+  animateNumber($("#safe-amount"), safeCents);
+  $("#safe-daily").textContent = Math.max(0, Math.round(safeCents / 100 / DAYS_LEFT)) + " zł";
+  $("#safe-bar").style.width = Math.min(100, spentCents / planCents * 100) + "%";
+  $("#safe-spent").textContent = `wydano ${grp(spentCents / 100)} zł z ${grp(planCents / 100)} zł planu`;
+}
+function animateNumber(el, to) {
+  const from = el._v ?? to; el._v = to;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now(), dur = 600;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+// ------------------------------------------------------------------ nawigacja
+const history_ = [];
+let current = null;
+function show(id, push = true) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.classList.contains("sheet")) { openSheet(el); return; }
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s === el));
+  if (push && current && current !== id) history_.push(current);
+  current = id;
+  const tabs = !!el.dataset.tab;
+  $("#tabbar").style.display = tabs ? "flex" : "none";
+  $("#fab").style.display = tabs && id !== "s20" ? "block" : "none";
+  $("#statusbar").classList.toggle("light-text", el.hasAttribute("data-dark-status") || document.body.dataset.theme === "dark");
+  document.querySelectorAll("#tabbar button").forEach(b => b.setAttribute("aria-current", b.dataset.go === el.dataset.tab));
+  el.querySelector(".content")?.scrollTo(0, 0);
+  setNotes(el);
+  markList(id);
+}
+function setNotes(el) {
+  $("#note-title").textContent = el.dataset.title;
+  const ids = [...(el.dataset.req || "").split(" "), ...(el.dataset.flow || "").split(" ")].filter(x => x && x !== "-");
+  $("#note-ids").innerHTML = ids.map(i => `<span>${i}</span>`).join("");
+  $("#note-text").textContent = el.dataset.note || "";
+}
+function markList(id) { document.querySelectorAll("#screen-buttons button").forEach(b => b.setAttribute("aria-current", b.dataset.target === id)); }
+function back() { const prev = history_.pop(); if (prev) show(prev, false); }
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]");
+  if (go) { e.preventDefault(); show(go.dataset.go); return; }
+  if (e.target.closest("[data-back]")) back();
+  const sw = e.target.closest(".switch");
+  if (sw) sw.setAttribute("aria-checked", sw.getAttribute("aria-checked") !== "true");
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches("[data-go][tabindex], .budget")) e.target.click();
+  if (e.key === "Escape") closeSheets();
+  if (e.ctrlKey && e.key.toLowerCase() === "z") { undo(); e.preventDefault(); }
+});
+
+// ------------------------------------------------------------------ arkusze
+let sheetOpen = null;
+function openSheet(el) { closeSheets(); sheetOpen = el; $("#scrim").classList.add("on"); el.classList.add("on"); setNotes(el); markList(el.id); setTimeout(() => el.querySelector("input")?.focus({ preventScroll: true }), 330); }
+function closeSheets() { document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on")); $("#scrim").classList.remove("on"); if (sheetOpen && current) { setNotes(document.getElementById(current)); markList(current); } sheetOpen = null; }
+$("#scrim").addEventListener("click", closeSheets);
+
+// S-06: szybkie dodawanie
+let qaCat = "food";
+const qaChips = ["food", "trans", "fun", "shop", "bills"];
+function renderQaChips() {
+  $("#qa-cats").innerHTML = qaChips.map(k => `<button class="chip" data-cat="${k}" aria-pressed="${k === qaCat}">${CATS[k].icon} ${CATS[k].name}</button>`).join("") + `<button class="chip">Więcej…</button>`;
+}
+$("#qa-cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) { qaCat = b.dataset.cat; renderQaChips(); qaPreview(); } });
+function parseAmount(s) {
+  s = s.replace(/\s/g, "").replace(",", ".");
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(s)) return null;
+  const v = Math.round(parseFloat(s) * 100);
+  return v > 0 ? v : null;
+}
+function qaPreview() {
+  const raw = $("#qa-amount").value.trim();
+  const v = parseAmount(raw);
+  $("#qa-save").disabled = !v;
+  $("#qa-err").textContent = raw && !v ? "✗ Wpisz kwotę większą od zera, np. 12,50" : "";
+  $("#qa-amount").setAttribute("aria-invalid", raw && !v ? "true" : "false");
+  const c = CATS[qaCat];
+  $("#qa-preview").textContent = v ? `Podgląd: ▼ ${fmt(v)} · ${c.icon} ${c.name} · ${$("#qa-acc").value} · dziś` : "Podgląd: wpisz kwotę";
+}
+["input", "change"].forEach(ev => { $("#qa-amount").addEventListener(ev, qaPreview); $("#qa-acc").addEventListener(ev, qaPreview); });
+$("#qa-amount").addEventListener("keydown", e => { if (e.key === "Enter" && !$("#qa-save").disabled) $("#qa-save").click(); });
+document.querySelectorAll("#s06 .segmented button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#s06 .segmented button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#qa-save").textContent = { e: "Zapisz wydatek", i: "Zapisz przychód", t: "Zapisz przelew" }[b.dataset.kind];
+}));
+$("#fab").addEventListener("click", () => { $("#qa-amount").value = ""; $("#qa-note").value = ""; renderQaChips(); qaPreview(); openSheet($("#s06")); });
+let pressTimer;
+$("#fab").addEventListener("pointerdown", () => { pressTimer = setTimeout(() => { pressTimer = "long"; show("s07"); }, 550); });
+$("#fab").addEventListener("pointerup", () => { if (pressTimer !== "long") clearTimeout(pressTimer); pressTimer = null; });
+$("#qa-cancel").addEventListener("click", closeSheets);
+
+const undoStack = [];
+$("#qa-save").addEventListener("click", () => {
+  const v = parseAmount($("#qa-amount").value);
+  if (!v) return;
+  const t = { d: "2026-12-18", c: qaCat, n: $("#qa-note").value.trim() || CATS[qaCat].name, a: $("#qa-acc").value, v: -v, src: "" };
+  applyAdd(t);
+  undoStack.push(() => applyRemove(t));
+  closeSheets();
+  snack(`Dodano: ${fmt(v)} · ${CATS[qaCat].name}`);
+});
+function applyAdd(t) {
+  TX.unshift(t);
+  CATS[t.c].spent += -t.v; spentCents += -t.v; safeCents -= -t.v;
+  // tylko nowy wiersz (bez przebudowy listy), jeden pasek budżetu i karta hero
+  const ul = $("#recent");
+  ul.insertBefore(txRow(t, true), ul.firstChild);
+  if (ul.children.length > 5) ul.lastElementChild.remove();
+  updateBudget(t.c); updateHero(); renderDays(); renderRecentWeb();
+  const bar = $("#bar-today"); const h = Math.min(88, +bar.getAttribute("height") + (-t.v) / 2000);
+  bar.setAttribute("height", h); bar.setAttribute("y", 100 - h);
+}
+function applyRemove(t) {
+  const i = TX.indexOf(t); if (i < 0) return;
+  TX.splice(i, 1);
+  CATS[t.c].spent -= -t.v; spentCents -= -t.v; safeCents += -t.v;
+  renderRecent(); updateBudget(t.c); updateHero(); renderDays();
+}
+function renderRecentWeb() { const keep = $("#recent").innerHTML; renderRecent(); $("#recent").innerHTML = keep; }
+function undo() { const f = undoStack.pop(); if (f) { f(); snack("Cofnięto ostatnią operację", false); } }
+let snackT;
+function snack(text, withUndo = true) {
+  $("#snack-text").textContent = text;
+  $("#snack-undo").style.display = withUndo ? "" : "none";
+  $("#snack").classList.add("on");
+  clearTimeout(snackT); snackT = setTimeout(() => $("#snack").classList.remove("on"), withUndo ? 10000 : 4000);
+}
+$("#snack-undo").addEventListener("click", () => { $("#snack").classList.remove("on"); undo(); });
+
+// S-10: limit budżetu
+let limKey = null;
+function openLimit(k) {
+  limKey = k; const c = CATS[k];
+  $("#lim-name").textContent = c.name;
+  $("#lim-amount").value = (c.limit / 100).toFixed(0);
+  const avg = Math.round(c.spent / 100 * 0.95 / 10) * 10;
+  $("#lim-avg").textContent = `Średnio wydajesz ${avg.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")} zł/mies. (ostatnie 3 mies.)`;
+  $("#lim-chips").innerHTML = [avg, Math.ceil(avg * 1.1 / 50) * 50, Math.ceil(avg * 1.25 / 50) * 50].map(v => `<button class="chip" data-v="${v}">${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")} zł</button>`).join("");
+  $("#lim-err").textContent = "";
+  openSheet($("#s10"));
+}
+$("#lim-chips").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) $("#lim-amount").value = b.dataset.v; });
+$("#lim-save").addEventListener("click", () => {
+  const v = parseAmount($("#lim-amount").value);
+  if (!v) { $("#lim-err").textContent = "✗ Limit musi być większy od zera"; return; }
+  const old = CATS[limKey].limit, key = limKey;
+  CATS[key].limit = v; updateBudget(key);
+  undoStack.push(() => { CATS[key].limit = old; updateBudget(key); });
+  closeSheets(); snack(`Limit ${CATS[key].name}: ${fmt(v)}`);
+});
+
+// ------------------------------------------------------------------ kalendarz S-13
+(function () {
+  const cal = $("#cal");
+  cal.innerHTML = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"].map(d => `<div class="h">${d}</div>`).join("");
+  const marks = { 18: ["✓", "--color-income"], 1: ["●", "--color-info"], 5: ["●", "--color-info"], 22: ["●", "--color-info"] };
+  for (let i = 0; i < 1; i++) cal.innerHTML += `<div class="d o">30</div>`;
+  for (let d = 1; d <= 31; d++) {
+    const m = marks[d];
+    cal.innerHTML += `<div class="d${d === 18 ? " today" : ""}">${d}${m ? `<i style="color:var(${m[1]})">${m[0]}</i>` : ""}</div>`;
+  }
+})();
+
+// ------------------------------------------------------------------ narzędzia
+const SCREENS = [...document.querySelectorAll(".screen, .sheet")].map(s => [s.id, s.dataset.title]).sort((a, b) => a[1].localeCompare(b[1], "pl", { numeric: true }));
+$("#screen-buttons").innerHTML = SCREENS.map(([id, t]) => `<button data-target="${id}">${t}</button>`).join("");
+$("#screen-buttons").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  setView("phone");
+  const id = b.dataset.target;
+  if (document.getElementById(id).classList.contains("sheet")) { show(id === "s10" ? "s09" : "s03"); if (id === "s10") openLimit("food"); else $("#fab").click(); }
+  else { closeSheets(); show(id); }
+});
+function setTheme(t) {
+  document.body.dataset.theme = t;
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeSet === t));
+  if (current) show(current, false);
+}
+document.querySelectorAll("[data-theme-set]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
+function setView(v) {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === v));
+  $("#phone").hidden = v !== "phone"; $("#web").hidden = v !== "web";
+  if (v === "web") setNotes($("#web")); else if (current) setNotes(document.getElementById(current));
+}
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+$("#net").addEventListener("click", e => { const on = document.body.classList.toggle("is-offline"); e.target.setAttribute("aria-pressed", on); });
+
+renderRecent(); renderDays(); renderBudgets(); updateHero();
+// Parametry adresu do eksportu PNG: ?ekran=s03&motyw=dark&widok=web&tylko=1
+const q = new URLSearchParams(location.search);
+if (q.get("motyw")) setTheme(q.get("motyw"));
+if (q.get("tylko")) document.body.classList.add("single");
+if (q.get("widok") === "web") setView("web");
+const start = q.get("ekran") || "s03";
+if (start === "s06") { show("s03"); $("#fab").click(); $("#qa-amount").value = "12,50"; qaPreview(); }
+else if (start === "s10") { show("s09"); openLimit("food"); }
+else show(start);
+</script>
+</body>
+</html>
