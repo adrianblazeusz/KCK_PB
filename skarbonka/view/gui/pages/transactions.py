@@ -65,7 +65,7 @@ class TxTableModel(QAbstractTableModel):
         if role == ID_ROLE:
             return r.id
         if role == SORT_ROLE:
-            return [(r.date.toordinal(), r.id), r.category_text.lower(), r.note.lower(),
+            return [r.date.toordinal() * 10_000_000 + r.id, r.category_text.lower(), r.note.lower(),
                     r.account_text.lower(), r.signed_base_cents][col]
         return None
 
@@ -160,6 +160,7 @@ class TransactionsPage(Page):
         self.table.verticalHeader().hide()
         self.table.verticalHeader().setDefaultSectionSize(34)
         hh = self.table.horizontalHeader()
+        hh.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         hh.setSectionResizeMode(QHeaderView.ResizeToContents)
         hh.setSectionResizeMode(2, QHeaderView.Stretch)
         hh.setHighlightSections(False)

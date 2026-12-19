@@ -9,7 +9,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QThreadPool, QTimer
 from PySide6.QtGui import QAction, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QFrame, QHBoxLayout, QLabel, QListWidget, QListWidgetItem,
@@ -362,4 +362,5 @@ def run_gui(ctrl: AppController, splash: bool = False, can_switch: bool = True) 
     else:
         window.show()
     app.exec()
+    QThreadPool.globalInstance().waitForDone(5000)  # pobieranie kursów nie przeżyje okna
     return window.next_mode

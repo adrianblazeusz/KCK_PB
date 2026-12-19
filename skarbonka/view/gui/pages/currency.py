@@ -32,9 +32,16 @@ class _Download(QRunnable):
         try:
             rates = self.ctrl.download_rates()
         except Exception as exc:  # brak sieci, timeout, zła odpowiedź
-            self.signals.failed.emit(str(exc)[:80])
+            self._emit(self.signals.failed, str(exc)[:80])
             return
-        self.signals.done.emit(rates)
+        self._emit(self.signals.done, rates)
+
+    @staticmethod
+    def _emit(signal, value) -> None:
+        try:
+            signal.emit(value)
+        except RuntimeError:
+            pass  # okno zamknięto (np. przełączenie na TUI) zanim pobieranie się skończyło
 
 
 class CurrencyPage(Page):
@@ -83,6 +90,7 @@ class CurrencyPage(Page):
         self.table.setAlternatingRowColors(True)
         self.table.setShowGrid(False)
         hh = self.table.horizontalHeader()
+        hh.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         hh.setSectionResizeMode(QHeaderView.ResizeToContents)
         hh.setSectionResizeMode(1, QHeaderView.Stretch)
         self.table.itemDoubleClicked.connect(self._use_in_converter)

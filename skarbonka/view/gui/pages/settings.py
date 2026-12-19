@@ -25,7 +25,7 @@ from ..widgets import Card, button, label
 from .base import Page
 
 
-def _table(headers: list[str]) -> QTableWidget:
+def _table(headers: list[str], stretch: int = 0) -> QTableWidget:
     t = QTableWidget(0, len(headers))
     t.setHorizontalHeaderLabels(headers)
     t.verticalHeader().hide()
@@ -36,8 +36,9 @@ def _table(headers: list[str]) -> QTableWidget:
     t.setAlternatingRowColors(True)
     t.setMinimumHeight(190)
     hh = t.horizontalHeader()
+    hh.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
     hh.setSectionResizeMode(QHeaderView.ResizeToContents)
-    hh.setStretchLastSection(True)
+    hh.setSectionResizeMode(stretch, QHeaderView.Stretch)
     return t
 
 
@@ -79,6 +80,7 @@ class SettingsPage(Page):
         self.splash = self._check(s.show_splash, "show_splash", "Ekran powitalny")
         form.addRow("", self.splash)
         look.layout_.addLayout(form)
+        look.layout_.addStretch(1)
         top.addWidget(look, 0, 0)
 
         prefs = Card("Preferencje")
@@ -115,6 +117,7 @@ class SettingsPage(Page):
                                           "Pytaj przed usunięciem")
         form.addRow("", self.confirm_delete)
         prefs.layout_.addLayout(form)
+        prefs.layout_.addStretch(1)
         top.addWidget(prefs, 0, 1)
         lay.addLayout(top)
 
@@ -122,7 +125,7 @@ class SettingsPage(Page):
         mid = QGridLayout()
         mid.setSpacing(14)
         cats = Card("Kategorie")
-        self.cat_table = _table(["Ikona", "Nazwa", "Typ"])
+        self.cat_table = _table(["Ikona", "Nazwa", "Typ"], stretch=1)
         cats.add(self.cat_table)
         row = QHBoxLayout()
         for text, kind in (("+ Wydatków", Kind.EXPENSE), ("+ Przychodów", Kind.INCOME)):

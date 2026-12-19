@@ -140,8 +140,10 @@ class DailyChart(BaseChart):
             self.values.remove(0, self.values.count())
             self.values.append([v / 100 for v in values])
             self.axis_x.clear()
-            self.axis_x.append([str(i + 1) if i % 5 == 0 else " " * (i + 1) for i in
-                                range(len(values))])
+            # przy ~31 słupkach podpisy się nie mieszczą (Qt skraca je do "..."),
+            # dlatego są ukryte; datę i kwotę pokazuje podpowiedź po najechaniu
+            self.axis_x.append([str(i + 1) for i in range(len(values))])
+            self.axis_x.setLabelsVisible(False)
         else:
             for i, v in enumerate(values):
                 if abs(self.values.at(i) - v / 100) > 0.001:

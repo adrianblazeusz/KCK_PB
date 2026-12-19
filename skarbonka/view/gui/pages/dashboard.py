@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QTableWidgetItem,
 )
 
-from ....model.entities import Kind
 from ....model.events import (
     BudgetChanged, Event, SettingsChanged, TransactionAdded, TransactionDeleted,
     TransactionUpdated,
@@ -58,6 +57,7 @@ class DashboardPage(Page):
         self.recent.setAlternatingRowColors(True)
         self.recent.setShowGrid(False)
         hh = self.recent.horizontalHeader()
+        hh.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         hh.setSectionResizeMode(QHeaderView.ResizeToContents)
         hh.setSectionResizeMode(2, QHeaderView.Stretch)
         self.recent.doubleClicked.connect(self._recent_open)
@@ -178,13 +178,15 @@ class DashboardPage(Page):
 
     def _refresh_daily(self) -> None:
         data = self.ctrl.daily_expenses()
-        self.daily.set_days(data, self.ctrl.period().start)
+        period = self.ctrl.period()
+        self.daily.set_days(data, period.start)
+        span = f"{period.start:%d.%m} do {period.end:%d.%m}"
         if any(data):
             avg = sum(data) / len(data)
-            self.daily_caption.setText(f"średnio {format_money(round(avg))} dziennie  ·  "
-                                       f"najwięcej {format_money(max(data))}")
+            self.daily_caption.setText(f"{span}  ·  średnio {format_money(round(avg))} dziennie"
+                                       f"  ·  najwięcej {format_money(max(data))}")
         else:
-            self.daily_caption.setText("brak wydatków w tym okresie")
+            self.daily_caption.setText(f"{span}  ·  brak wydatków w tym okresie")
 
     def _recent_open(self, index) -> None:
         tx_id = self.recent.item(index.row(), 0).data(Qt.UserRole)

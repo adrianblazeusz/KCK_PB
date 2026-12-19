@@ -5,7 +5,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QGridLayout, QHBoxLayout, QHeaderView, QTableWidget,
-    QTableWidgetItem,
+    QScrollArea, QTableWidgetItem, QWidget,
 )
 
 from ....model.entities import Kind
@@ -56,13 +56,25 @@ class StatsPage(Page):
         self.top.setShowGrid(False)
         self.top.setFixedHeight(210)
         hh = self.top.horizontalHeader()
+        hh.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         hh.setSectionResizeMode(QHeaderView.ResizeToContents)
         hh.setSectionResizeMode(2, QHeaderView.Stretch)
         self.top_card.add(self.top)
         grid.addWidget(self.top_card, 2, 0, 1, 2)
+        # wykresy potrzebują miejsca: na małym oknie strona się przewija, zamiast je ściskać
+        self.trend.setMinimumHeight(300)
+        self.exp_chart.setMinimumHeight(260)
+        self.inc_chart.setMinimumHeight(260)
         grid.setRowStretch(0, 3)
         grid.setRowStretch(1, 3)
-        self.root.addLayout(grid, 1)
+        body = QWidget()
+        body.setLayout(grid)
+        grid.setContentsMargins(0, 0, 8, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        scroll.setWidget(body)
+        self.root.addWidget(scroll, 1)
 
     def refresh_all(self) -> None:
         anim = self.ctrl.settings.animations
